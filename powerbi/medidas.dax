@@ -1,0 +1,41 @@
+// Medidas para o modelo em estrela exportado pelo pipeline (data/exports/powerbi).
+// Criar numa tabela de medidas vazia (Página Inicial > Introduzir dados > "Medidas").
+
+Receita Líquida = SUM ( fct_sales[net_amount] )
+
+Receita Bruta = SUM ( fct_sales[gross_amount] )
+
+Descontos = SUM ( fct_sales[discount_amount] )
+
+Margem Bruta = SUM ( fct_sales[margin_amount] )
+
+Margem % = DIVIDE ( [Margem Bruta], [Receita Líquida] )
+
+Encomendas = DISTINCTCOUNT ( fct_sales[order_id] )
+
+Unidades = SUM ( fct_sales[quantity] )
+
+Ticket Médio = DIVIDE ( [Receita Líquida], [Encomendas] )
+
+Clientes Ativos =
+CALCULATE (
+    DISTINCTCOUNT ( fct_sales[customer_id] ),
+    NOT ISBLANK ( fct_sales[customer_id] )
+)
+
+Receita Ano Anterior =
+CALCULATE ( [Receita Líquida], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+
+Variação Homóloga % =
+DIVIDE ( [Receita Líquida] - [Receita Ano Anterior], [Receita Ano Anterior] )
+
+Receita Acumulada no Ano = TOTALYTD ( [Receita Líquida], dim_date[date] )
+
+Peso no Total % =
+DIVIDE ( [Receita Líquida], CALCULATE ( [Receita Líquida], ALLSELECTED ( dim_product ) ) )
+
+Receita Prevista = SUM ( ml_forecast[forecast] )
+
+Receita Prevista Mínima = SUM ( ml_forecast[lower] )
+
+Receita Prevista Máxima = SUM ( ml_forecast[upper] )

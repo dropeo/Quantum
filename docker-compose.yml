@@ -1,0 +1,25 @@
+name: quantum
+
+services:
+  pipeline:
+    build:
+      context: .
+      target: app
+    image: quantum:latest
+    command: ["python", "-m", "quantum", "run"]
+    volumes:
+      - data:/data
+
+  dashboard:
+    image: quantum:latest
+    depends_on:
+      pipeline:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${PORT:-8501}:8501"
+    volumes:
+      - data:/data:ro
+    restart: unless-stopped
+
+volumes:
+  data:
