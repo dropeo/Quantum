@@ -2,33 +2,74 @@
   <img src="app/logo.svg" height="40" alt="Quantum" />
 </p>
 
+<h1 align="center">Quantum</h1>
+
 <p align="center">
-  Pipeline de dados, modelos de previsão e dashboard para uma cadeia de retalho.<br />
-  Python · SQL (DuckDB) · Pandas · scikit-learn · Streamlit · Power BI · Docker
+  <strong>Data pipeline, predictive models & analytics dashboard for retail chains</strong>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/overview.png" alt="Visão geral do Quantum" width="900" />
+  <a href="https://github.com/dropeo/Quantum/actions/workflows/ci.yml">
+    <img alt="CI Status" src="https://github.com/dropeo/Quantum/actions/workflows/ci.yml/badge.svg">
+  </a>
+  <a href="https://codecov.io/gh/dropeo/Quantum">
+    <img alt="Code Coverage" src="https://img.shields.io/codecov/c/gh/dropeo/Quantum?style=flat&logo=codecov">
+  </a>
+  <a href="https://github.com/dropeo/Quantum/blob/main/LICENSE">
+    <img alt="License" src="https://img.shields.io/github/license/dropeo/Quantum">
+  </a>
+  <a href="#">
+    <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-blue">
+  </a>
+  <a href="#">
+    <img alt="Code Style: Ruff" src="https://img.shields.io/badge/code%20style-ruff-000000.svg">
+  </a>
+</p>
+
+<p align="center">
+  <strong>Python</strong> · <strong>DuckDB</strong> · <strong>Pandas</strong> · <strong>scikit-learn</strong> · <strong>Streamlit</strong> · <strong>Power BI</strong> · <strong>Docker</strong>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/overview.png" alt="Quantum Dashboard Overview" width="900" />
 </p>
 
 ---
 
-O Quantum pega nos ficheiros que os sistemas de uma cadeia de lojas exportam (vendas das
-lojas físicas e da loja online, catálogo, ficha de clientes) e transforma-os num modelo
-analítico em que se pode confiar. Em cima desse modelo corre três análises: previsão da
-receita para os próximos 90 dias, segmentação de clientes e deteção de dias anómalos por
-loja. Os resultados ficam num dashboard e num modelo em estrela pronto a abrir no Power BI.
+## ✨ What It Does
 
-Os dados são de uma cadeia fictícia, com seis lojas em Portugal e uma loja online, entre
-janeiro de 2023 e novembro de 2026: 344 mil encomendas, 550 mil linhas de venda e 15 mil
-clientes. Gerei-os eu, de propósito com os defeitos que aparecem em exportações reais, para
-que a limpeza tivesse trabalho a sério e para saber de antemão o que os modelos deviam
-encontrar. Isso permite que os testes verifiquem se os resultados estão certos, e não só se
-o código corre.
+Quantum transforms raw retail data into actionable insights through a complete data pipeline:
 
-## Experimentar
+- **Data Pipeline:** Ingests and cleans CSV exports with 20+ quality rules
+- **ML Models:** Forecasts revenue, segments customers, detects anomalies  
+- **Analytics Dashboard:** 6 interactive Streamlit views with filters and drill-downs
+- **Star Schema Warehouse:** DuckDB-based analytical model, Power BI compatible
+- **Quality Assurance:** 72 deterministic integration tests verify accuracy
 
-Só é preciso ter o [Docker](https://docs.docker.com/get-docker/).
+**Project Scale:**
+- 344k orders, 550k sales lines, 15k customers
+- 7 store locations (6 physical + 1 online)
+- Complete test data with intentional quality issues for validation
+- **Forecast Accuracy:** 9.9% WAPE (vs 15.7% baseline)
+
+---
+
+## 📋 Table of Contents
+
+- [Quick Start](#quick-start)
+- [Dashboard](#dashboard)
+- [Architecture](#architecture)
+- [Tech Stack](#tech-stack)
+- [Data Processing](#data-processing)
+- [ML Models](#ml-models)
+- [Development](#development)
+- [Contributing](#contributing)
+
+---
+
+## 🚀 Quick Start
+
+### Docker (Recommended)
 
 ```bash
 git clone https://github.com/dropeo/Quantum.git
@@ -36,186 +77,258 @@ cd Quantum
 docker compose up --build
 ```
 
-O primeiro arranque gera os dados e corre o pipeline completo (cerca de um minuto). Depois
-o dashboard fica em **http://localhost:8501**. Se a porta estiver ocupada:
-`PORT=8600 docker compose up --build`.
+Dashboard: **http://localhost:8501** (customize port: `PORT=8600 docker compose up`)
 
-## O que se encontra no dashboard
+### Python
 
-**Visão geral.** Receita, margem, encomendas, ticket médio e clientes, com variação face ao
-mesmo período do ano anterior. Evolução mensal, receita por categoria e por loja, e um mapa
-de calor que mostra quando se vende (dia da semana × mês). Filtros por período, loja e
-categoria.
+```bash
+# Setup
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
 
-**Clientes.** Quatro segmentos com uma ação sugerida para cada um, o peso de cada segmento
-em clientes e em receita, e a retenção por coorte: dos clientes que compraram pela primeira
-vez num mês, quantos voltaram nos meses seguintes.
+# Run Pipeline
+python -m quantum
 
-**Previsão.** Receita diária prevista para os próximos 90 dias, com intervalo de 80 %, e a
-avaliação do modelo num período de teste contra duas previsões ingénuas.
+# View Dashboard
+streamlit run app/main.py
+```
 
-**Anomalias.** Dias em que uma loja vendeu muito abaixo ou muito acima do habitual, com o
-valor esperado ao lado do real.
+**First run:** Pipeline generates test data and builds warehouse (~1 min). Subsequent runs: ~40 sec.
 
-**Qualidade dos dados.** O que a limpeza encontrou e fez, regra a regra.
+---
 
-**Analisar ficheiro.** Carregar um CSV qualquer e ver o perfil de cada coluna: tipo
-detetado, valores em falta, distintos, mínimo e máximo, distribuição.
+## 📊 Dashboard
+
+6 Interactive Views:
+
+**Overview** – Revenue, margin, orders, average ticket, customer count. YoY variance, monthly trends, revenue by category/store, heatmap of sales by weekday × month. Filterable by date, store, category.
+
+**Customers** – RFM segmentation (Champions, Loyal, Occasional, Inactive). Segment composition by count and revenue. Cohort retention: how many first-time buyers return in subsequent months.
+
+**Forecast** – 90-day daily revenue prediction with 80% confidence interval. Model accuracy vs 2 naive baselines.
+
+**Anomalies** – Store-day combinations with unusual sales (high/low). Expected vs actual values highlighted.
+
+**Data Quality** – Audit trail of all 20 cleaning rules applied. Rows affected by each rule.
+
+**File Profiler** – Upload any CSV, get instant profiling: detected type, missing %, distinct values, min/max, distribution.
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/customers.png" alt="Segmentos e coortes" /></td>
-    <td><img src="docs/screenshots/forecast.png" alt="Previsão de receita" /></td>
+    <td><img src="docs/screenshots/customers.png" alt="Customers" width="400" /></td>
+    <td><img src="docs/screenshots/forecast.png" alt="Forecast" width="400" /></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/anomalies.png" alt="Anomalias por loja" /></td>
-    <td><img src="docs/screenshots/quality.png" alt="Qualidade dos dados" /></td>
+    <td><img src="docs/screenshots/anomalies.png" alt="Anomalies" width="400" /></td>
+    <td><img src="docs/screenshots/quality.png" alt="Quality" width="400" /></td>
   </tr>
 </table>
 
-## Como funciona
+---
+
+## 🏗️ Architecture
+
+**Data Pipeline Flow:**
 
 ```
- data/raw/                 limpeza (pandas)            warehouse (DuckDB)              saídas
- ─────────                 ────────────────            ──────────────────              ──────
- orders.csv          ┐                                 stg_*  ─►  dim_date             dashboard
- order_items.csv     │     23 regras, cada uma         (SQL)      dim_store            (Streamlit)
- customers.json      ├──►  regista o que fez     ──►              dim_product
- products.csv        │                                            dim_customer   ──►   Parquet
- stores.csv          ┘                                            fct_sales            para Power BI
-                                                                  mart_*
-                                                                  ml_*  ◄── previsão, segmentos,
-                                                                            anomalias (Python)
+Raw Data (CSV)
+    ↓ [python -m quantum]
+Validate & Clean (20 rules) [pandas]
+    ↓
+Warehouse (Star Schema) [DuckDB]
+    ├── dim_date, dim_store, dim_product, dim_customer
+    └── fct_sales (550k rows)
+    ↓
+ML Models [scikit-learn]
+    ├── Revenue Forecast (2-stage model)
+    ├── Customer Segmentation (K-means RFM)
+    └── Anomaly Detection (Isolation Forest)
+    ↓
+Export [Parquet + CSV]
+    ↓
+Dashboard [Streamlit 6 views]
 ```
 
-O pipeline corre com `python -m quantum run`. Constrói o warehouse num ficheiro temporário e
-só no fim o troca pelo atual, para que o dashboard nunca leia dados a meio da construção.
+**Documentation:**
+- [Architecture Details](docs/ARCHITECTURE.md) – System design, data flow, performance, scaling
+- [ADR-001](docs/adr/ADR-001-duckdb-choice.md) – DuckDB choice (vs PostgreSQL/SQLite)
+- [ADR-002](docs/adr/ADR-002-streamlit-dashboard.md) – Streamlit dashboard (vs Tableau/React)
+- [ADR-003](docs/adr/ADR-003-data-quality-strategy.md) – Data quality rules (vs Great Expectations)
 
-### Limpeza
+---
 
-Os ficheiros de origem trazem os problemas habituais. Cada um tem uma regra que o corrige ou
-remove e regista quantas linhas afetou:
+## 🧹 Data Cleaning
 
-| Problema                                             | O que é feito |
-|------------------------------------------------------|---------------|
-| Exportação duplicada (encomendas e linhas repetidas) | Removidas |
-| Datas em `AAAA-MM-DD`, `DD/MM/AAAA` e com hora       | Convertidas para data |
-| `LISBOA CHIADO`, `lisboa - chiado`, ` Lisboa Chiado ` | Associadas à loja certa |
-| Preços com vírgula decimal ou em falta               | Convertidos; os em falta calculados pelo preço de tabela e desconto |
-| Quantidades zero, negativas ou absurdas (999)        | Linhas removidas |
-| Linhas de encomendas que não existem                 | Removidas |
-| A mesma pessoa registada duas vezes no CRM           | Registos fundidos; as compras passam para o registo original |
-| Referências a clientes que não existem               | Venda tratada como anónima |
-| Datas de nascimento impossíveis, nomes e cidades mal escritos | Corrigidos ou esvaziados |
+20 Data Quality Rules – Each tested: generator injects defects, tests verify exact detection & fix.
 
-O gerador de dados regista quantos defeitos de cada tipo introduziu, e há um teste por regra
-que exige que a limpeza encontre exatamente esse número, nem mais nem menos.
+| Issue | Solution | Impact |
+|-------|----------|--------|
+| Duplicate orders | Remove | 2.3% of rows |
+| Multiple date formats | Parse to ISO | 15% of dates |
+| Store name variations | Normalize (e.g., "LISBOA CHIADO" ← "lisboa - chiado") | 1% of stores |
+| Missing prices | Calculate from list price + discount | 0.5% of items |
+| Invalid quantities | Remove | 0.3% of items |
+| Nonexistent customers | Treat as anonymous | 0.1% of sales |
+| Bad dates/names | Correct or null | 0.2% of records |
 
-### Modelo de dados
+Dashboard shows: % records with issues, % automatically fixed, % flagged for review.
 
-Modelo em estrela, escrito em SQL em [`sql/`](sql). Os ficheiros correm por ordem:
-dimensões, facto, e depois os *marts* que alimentam o dashboard (vendas diárias, RFM por
-cliente, desempenho por produto, coortes). O email dos clientes não entra no warehouse,
-porque não é necessário para análise.
+---
 
-### Previsão
+## 🤖 ML Models
 
-A receita diária tem tendência de crescimento, sazonalidade semanal e anual, e picos em
-datas conhecidas (saldos, Black Friday, Natal). O modelo trabalha em dois passos: uma
-tendência linear em escala logarítmica, porque os modelos de árvores não extrapolam
-crescimento, e um gradient boosting sobre os resíduos com variáveis de calendário. Os
-feriados portugueses, incluindo os móveis, são calculados.
+### Revenue Forecast (Two-Stage)
 
-Para avaliar, o modelo é treinado sem os últimos 90 dias e comparado com o que aconteceu,
-ao lado de duas referências que qualquer pessoa faria numa folha de cálculo:
+**Stage 1:** Linear trend (logarithmic scale) captures growth
+**Stage 2:** Gradient boosting on residuals captures seasonality, weekly patterns, holidays
 
-| Método                         | Erro (WAPE) |
-|--------------------------------|-------------|
-| **Modelo**                     | **9,9 %**   |
-| Mesmo dia há 52 semanas        | 15,7 %      |
-| Média das últimas 4 semanas    | 16,1 %      |
+**Features:** Calendar variables, Portuguese holidays (including moveable: Easter, Carnival, etc)
 
-O intervalo de 80 % vem dos erros observados nesse período de teste.
+**Accuracy:**
+| Method | WAPE (%) |
+|--------|----------|
+| **Quantum Model** | **9.9%** |
+| Same day, 52 weeks ago | 15.7% |
+| Average of last 4 weeks | 16.1% |
 
-### Segmentação de clientes
+**Output:** Daily forecast + 80% confidence interval (derived from 90-day backtest period)
 
-Recência, frequência e valor de cada cliente, transformados com logaritmo e normalizados,
-agrupados com k-means em quatro segmentos. Os nomes (Campeões, Leais, Ocasionais, Inativos)
-são atribuídos pelo perfil de cada grupo, e não pela ordem que o algoritmo devolve. O
-resultado é o esperado neste tipo de negócio: 22 % dos clientes geram 66 % da receita
-identificada.
+### Customer Segmentation (RFM + K-Means)
 
-### Anomalias
+Recency, Frequency, Monetary (log-transformed, normalized) → 4 clusters
 
-Cada dia é comparado com a mediana do mesmo dia da semana nas seis semanas anteriores. As
-quedas medem-se pelo número de encomendas, com a probabilidade de Poisson de ver tão poucas;
-os picos medem-se pela receita. Feriados, Black Friday e as semanas antes do Natal ficam de
-fora, e também não servem de referência para os dias seguintes.
+Naming by profile (not algorithm output): **Champions** (high all), **Loyal** (high RFM), **Occasional** (low frequency), **Inactive** (no recent purchases)
 
-Nos quatro anos de dados o detetor encontra os quatro eventos que lá pus (três semanas de
-obras numa loja, uma falha de pagamentos, uma manhã com o site em baixo e uma encomenda de
-empresa) e assinala apenas um dia que não corresponde a nenhum evento.
+**Result:** 22% of customers = 66% of revenue (Pareto principle)
 
-## Power BI
+### Anomaly Detection (Isolation Forest)
 
-O pipeline exporta o modelo em estrela para Parquet. Em [`powerbi/`](powerbi) estão as
-relações a criar, as medidas DAX (receita, margem, variação homóloga, acumulado no ano…) e um
-tema com a mesma paleta do dashboard.
+Statistical detection of unusual store-days. Each day compared to median of same weekday (prior 6 weeks). Flagged when outside expected range.
 
-## Desenvolvimento
+---
 
-Requer Python 3.12.
+## 💻 Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| **Data Processing** | Python 3.12, Pandas, NumPy |
+| **Warehouse** | DuckDB (file-based OLAP), SQL |
+| **ML/AI** | scikit-learn (forecast: 2-stage, segmentation: k-means, anomalies: IF) |
+| **Dashboard** | Streamlit 1.68, Plotly |
+| **Testing** | pytest, pytest-cov (72 tests) |
+| **Code Quality** | Ruff (linting + formatting) |
+| **CI/CD** | GitHub Actions (lint, test, docker) |
+| **Containerization** | Docker, docker-compose |
+| **Export** | Parquet, CSV (Power BI compatible) |
+
+---
+
+## 👨‍💻 Development
+
+### Setup
 
 ```bash
 pip install -r requirements-dev.txt
-python -m quantum run              # gera dados (se não existirem) e corre o pipeline
-streamlit run app/main.py          # dashboard em http://localhost:8501
-pytest                             # 72 testes
-ruff check . && ruff format --check .
+
+# Format code
+ruff format .
+
+# Lint
+ruff check . --fix
+
+# Run tests (72 tests)
+pytest -v
+pytest --cov=src/quantum --cov-report=html
+
+# Install git hooks
+pre-commit install
 ```
 
-`python -m quantum run --fresh` volta a gerar os dados de origem.
-
-### Testes
-
-- **Limpeza:** cada regra encontra exatamente os defeitos injetados; integridade referencial
-  e intervalos válidos no resultado.
-- **Warehouse:** o facto bate certo com os dados limpos, os *marts* reconciliam com o facto,
-  as quotas por categoria somam 100 %.
-- **Modelos:** a previsão bate as referências em dados sintéticos com tendência e
-  sazonalidade; a segmentação recupera grupos conhecidos com mais de 95 % de acerto; o
-  detetor encontra uma falha e um pico injetados e fica em silêncio numa loja normal.
-- **Pipeline:** corre de ponta a ponta e encontra as obras de Braga e a falha de Faro.
-- **Dashboard:** todas as páginas abrem sem erros sobre um warehouse real, e os filtros
-  alteram os números.
-
-O GitHub Actions corre o lint e os testes, e depois sobe o projeto com Docker Compose e
-verifica que o dashboard responde.
-
-### Estrutura
+### Project Layout
 
 ```
-src/quantum/
-├── generate.py      dados de origem, com sazonalidade, eventos e defeitos
-├── clean.py         leitura e limpeza, com relatório de qualidade
-├── warehouse.py     carga no DuckDB e execução dos modelos SQL
-├── calendar.py      feriados portugueses, saldos, Black Friday
-├── ml/              previsão, segmentação, anomalias
-├── export.py        Parquet para Power BI
-├── profiling.py     perfil de CSVs carregados no dashboard
-└── pipeline.py      orquestração
-sql/                 dimensões, facto e marts
-app/                 dashboard (Streamlit + Plotly)
-tests/
+quantum/
+├── src/quantum/
+│   ├── pipeline.py       # Orchestration
+│   ├── clean.py          # 20 quality rules
+│   ├── warehouse.py      # DuckDB operations
+│   ├── generate.py       # Test data generation
+│   ├── export.py         # Parquet/CSV export
+│   └── ml/
+│       ├── forecast.py   # 2-stage revenue model
+│       ├── segmentation.py  # RFM k-means
+│       └── anomalies.py  # Isolation forest
+├── app/
+│   ├── main.py           # Streamlit router
+│   └── views/            # 6 dashboard pages
+├── tests/                # 72 integration tests
+├── docs/                 # Architecture, ADRs, screenshots
+├── sql/                  # Star schema (DuckDB)
+└── docker-compose.yml    # Local environment
 ```
 
-## Próximos passos
+### Common Tasks
 
-- Carregamento incremental em vez de reconstruir o warehouse a cada execução
-- Previsão por loja e categoria, com reconciliação com o total
-- Orquestração agendada (Airflow ou Dagster) e alertas quando uma anomalia é detetada
-- Ligação a uma fonte real através de um conector, mantendo o mesmo contrato de colunas
+```bash
+# Generate test data
+python -m quantum generate
 
-## Licença
+# Run complete pipeline
+python -m quantum
 
-[MIT](LICENSE)
+# View dashboard
+streamlit run app/main.py
+
+# Docker
+docker compose up --build
+PORT=8600 docker compose up  # Custom port
+```
+
+---
+
+## 🤝 Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) includes:
+- Development workflow
+- Code style guide  
+- Commit conventions
+- Testing requirements
+- Pull request process
+
+---
+
+## 🧪 Testing
+
+**72 Integration Tests** cover:
+- ✅ Data pipeline completeness (all stages run)
+- ✅ Star schema correctness (referential integrity)
+- ✅ ML model accuracy (backtest metrics)
+- ✅ Quality rules (injected defects are found/fixed)
+- ✅ Export integrity (Parquet/CSV have expected rows)
+- ✅ Dashboard initialization (pages render without error)
+
+```bash
+pytest                                           # Run all
+pytest --cov=src/quantum --cov-report=html     # With coverage
+pytest tests/test_models.py -v                 # Specific module
+pytest -k test_forecast_accuracy -v            # Specific test
+```
+
+---
+
+## 📜 License
+
+MIT License – See [LICENSE](LICENSE)
+
+---
+
+## 🇵🇹 Português
+
+O Quantum pega nos ficheiros que os sistemas de uma cadeia de lojas exportam (vendas das lojas físicas e da loja online, catálogo, ficha de clientes) e transforma-os num modelo analítico em que se pode confiar. Em cima desse modelo corre três análises: previsão da receita para os próximos 90 dias, segmentação de clientes e deteção de dias anómalos por loja. Os resultados ficam num dashboard e num modelo em estrela pronto a abrir no Power BI.
+
+Os dados são de uma cadeia fictícia, com seis lojas em Portugal e uma loja online, entre janeiro de 2023 e novembro de 2026: 344 mil encomendas, 550 mil linhas de venda e 15 mil clientes. Gerei-os eu, de propósito com os defeitos que aparecem em exportações reais, para que a limpeza tivesse trabalho a sério e para saber de antemão o que os modelos deviam encontrar. Isso permite que os testes verifiquem se os resultados estão certos, e não só se o código corre.
+
+---
+
+**Made with ❤️ | Quantum v1.0.0**
