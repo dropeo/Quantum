@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Quantum: análise de vendas com KPIs, previsão, deteção de anomalias e qualidade de dados">
+  <meta name="description" content="Quantum: análise de vendas com KPIs, previsão, detecção de anomalias e qualidade de dados">
   <meta property="og:title" content="Quantum · Análise Empresarial">
   <meta property="og:description" content="Importe as suas vendas em CSV e obtenha KPIs, previsão e anomalias">
   <title>Quantum · Análise Empresarial</title>
@@ -31,7 +31,7 @@
     .btn { padding: .5rem 1rem; border: none; border-radius: 6px; cursor: pointer; font-size: .875rem; background: #ecf0f1; color: #2c3e50; }
     .btn:hover { background: #d5dbdb; } .btn-primary { background: #3498db; color: #fff; } .btn-primary:hover { background: #2980b9; }
     code { background: #f1f3f5; padding: 1px 5px; border-radius: 4px; }
-    .err { color: #c0392b; } .ok { color: #27ae60; }
+    .err { color: #c0392b; } .review { border-color: #b6d8f2; } .ok { color: #27ae60; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
     .metric-label { font-size: .875rem; color: #666; margin-bottom: .5rem; }
     .metric-value { font-size: 1.6rem; font-weight: 600; }
@@ -91,24 +91,25 @@
 
     <div id="quality" class="section">
       <div class="kpis" id="kpis-quality"></div>
-      <div class="panel muted">As linhas com campos obrigatórios em falta, datas ou valores inválidos e duplicados (mesma data, cliente, categoria e valor) são rejeitadas na importação e não entram nas métricas.</div>
+      <div class="panel muted">Cada importação passa por 3 etapas: <b>verificação do arquivo</b> (extensão .csv, tipo, até 5 MB, texto UTF-8, sem binário), <b>análise de cada célula</b> (injeção de fórmula, SQL, scripts/HTML, caracteres de controle, tamanho) e <b>revisão humana</b> com pré-visualização antes de aprovar. Linhas suspeitas ficam em quarentena; erros de formato e duplicados são rejeitados. Os dados nunca saem do navegador e o texto é sempre mostrado escapado.</div>
     </div>
 
     <div id="data" class="section">
       <div class="panel">
         <h3>Fonte de dados</h3>
-        <p class="muted">Tudo é processado no seu navegador. Nada é enviado para um servidor.</p>
+        <p class="muted">Tudo é processado no seu navegador. Nada é enviado para um servidor. Cada arquivo é verificado e revisto antes de entrar.</p>
         <div class="row">
           <label class="btn btn-primary">📂 Importar CSV<input type="file" accept=".csv,text/csv" hidden onchange="importCSV(this.files[0]); this.value=''"></label>
           <button class="btn" onclick="generate()">🎲 Gerar dados de exemplo</button>
           <button class="btn" onclick="exportCSV()">⬇️ Exportar CSV</button>
           <button class="btn" onclick="clearData()">🗑️ Limpar</button>
         </div>
-        <p class="muted">Colunas: <code>date,customer,category,amount</code> + opcionais <code>cost,segment</code>. Data em AAAA-MM-DD; separador <code>,</code> ou <code>;</code>. Use “Exportar CSV” para obter um ficheiro de exemplo.</p>
+        <p class="muted">Colunas: <code>date,customer,category,amount</code> + opcionais <code>cost,segment</code>. Data em AAAA-MM-DD; separador <code>,</code> ou <code>;</code>. Use “Exportar CSV” para obter um arquivo de exemplo.</p>
         <p id="msg"></p>
       </div>
+      <div id="review"></div>
       <div class="panel">
-        <h3>Adicionar encomenda</h3>
+        <h3>Adicionar pedido</h3>
         <form class="row" onsubmit="addOrder(event)">
           <input name="date" type="date" required>
           <input name="customer" placeholder="Cliente (ex: C0042)" required>
@@ -126,11 +127,11 @@
 
   <script>
     const KEY = 'quantum_orders_v2';
-    const CATS = { 'Electrónica': [180, .22], 'Moda': [60, .55], 'Casa': [90, .40], 'Desporto': [75, .35], 'Livros': [25, .30] };
+    const CATS = { 'Eletrônica': [180, .22], 'Moda': [60, .55], 'Casa': [90, .40], 'Desporto': [75, .35], 'Livros': [25, .30] };
     const SEASON = [.8, .85, .95, 1, 1, .95, .9, .85, 1, 1.05, 1.35, 1.5];
     const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     const $ = (id) => document.getElementById(id);
-    const eur = (v) => v.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+    const eur = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
     const pct = (v) => v == null ? '—' : (v * 100).toFixed(1) + '%';
     const iso = (d) => d.toISOString().slice(0, 10);
     const addDays = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
@@ -168,49 +169,84 @@
           orders.push({ date: day, customer: c.id, segment: c.seg, category: cat, amount, cost: Math.round(amount * (1 - margin * (.85 + r() * .3)) * 100) / 100 });
         }
       }
-      save(orders, { rows: orders.length, valid: orders.length, missing: 0, invalid: 0, duplicates: 0 }, 'dados de exemplo gerados');
-      msg(`${orders.length.toLocaleString('pt-PT')} encomendas geradas (12 meses).`);
+      save(orders, { rows: orders.length, valid: orders.length, missing: 0, invalid: 0, duplicates: 0, threats: 0 }, 'dados de exemplo gerados');
+      msg(`${orders.length.toLocaleString('pt-BR')} pedidos gerados (12 meses).`);
     }
 
-    function importCSV(file) {
+    // ---- secure import: file checks → per-cell threat scan → human review → approve ----
+    const LIMITS = { bytes: 5 * 1024 * 1024, rows: 50000, field: 120 };
+    const THREATS = [
+      ['Injeção de fórmula', /^[=+\-@\t\r]/],                                    // CSV injection into Excel/Sheets
+      ['Injeção de SQL', /(\bunion\b[\s\S]*\bselect\b|\b(drop|truncate|alter)\s+table\b|\b(insert\s+into|delete\s+from|update\s+\w+\s+set)\b|'\s*or\s+'?\d|--|\/\*|;\s*\w)/i],
+      ['Script / HTML', /<\s*\/?\s*[a-z!]|javascript:|on\w+\s*=/i],
+      ['Caracteres de controle', /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/],
+    ];
+    let pending = null;
+
+    async function importCSV(file) {
       if (!file) return;
-      file.text().then((txt) => {
-        const lines = txt.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
-        if (lines.length < 2) return msg('O ficheiro está vazio.', true);
-        const sep = lines[0].includes(';') ? ';' : ',';
-        const head = lines[0].split(sep).map((h) => h.trim().toLowerCase());
-        const need = ['date', 'customer', 'category', 'amount'];
-        const missing = need.filter((h) => !head.includes(h));
-        if (missing.length) return msg(`Faltam colunas: ${missing.join(', ')}`, true);
-        const num = (s) => s ? parseFloat(s.replace(',', '.')) : NaN;
-        const q = { rows: lines.length - 1, valid: 0, missing: 0, invalid: 0, duplicates: 0 }, seen = new Set(), orders = [];
-        for (const line of lines.slice(1)) {
-          const v = line.split(sep).map((x) => x.trim()), o = {};
-          head.forEach((h, i) => { o[h] = v[i]; });
-          if (need.some((h) => !o[h])) { q.missing++; continue; }
-          const amount = num(o.amount), cost = num(o.cost);
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(o.date) || isNaN(Date.parse(o.date)) || !(amount > 0)) { q.invalid++; continue; }
-          const k = [o.date, o.customer, o.category, amount].join('|');
-          if (seen.has(k)) { q.duplicates++; continue; }
-          seen.add(k);
-          orders.push({ date: o.date, customer: o.customer, segment: o.segment || 'Sem segmento', category: o.category, amount, cost: isNaN(cost) ? null : cost });
-        }
-        q.valid = orders.length;
-        if (!orders.length) return msg('Nenhuma linha válida no ficheiro.', true);
-        save(orders, q, `importado de ${file.name}`);
-        msg(`${q.valid} de ${q.rows} linhas importadas (${q.rows - q.valid} rejeitadas, ver Qualidade).`);
+      const fail = (t) => { pending = null; $('review').innerHTML = ''; msg(t, true); };
+      if (!/\.csv$/i.test(file.name)) return fail('Só são aceitos arquivos .csv.');
+      if (file.type && !/^(text\/(csv|plain)|application\/vnd\.ms-excel)$/.test(file.type)) return fail(`Tipo de arquivo recusado (${file.type}).`);
+      if (file.size > LIMITS.bytes) return fail('Arquivo acima de 5 MB.');
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (bytes.slice(0, 4096).some((b) => b === 0)) return fail('O arquivo parece binário (não é texto CSV).');
+      let txt;
+      try { txt = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return fail('O arquivo não está em UTF-8 válido.'); }
+      const lines = txt.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length < 2) return fail('O arquivo está vazio.');
+      if (lines.length - 1 > LIMITS.rows) return fail(`Máximo de ${LIMITS.rows.toLocaleString('pt-BR')} linhas.`);
+      const sep = lines[0].includes(';') ? ';' : ',';
+      const head = lines[0].split(sep).map((h) => h.trim().toLowerCase());
+      const need = ['date', 'customer', 'category', 'amount'];
+      const missing = need.filter((h) => !head.includes(h));
+      if (missing.length) return fail(`Faltam colunas: ${missing.join(', ')}`);
+      const num = (v) => v ? parseFloat(v.replace(',', '.')) : NaN;
+      const q = { rows: lines.length - 1, valid: 0, missing: 0, invalid: 0, duplicates: 0, threats: 0 }, seen = new Set(), orders = [], blocked = [];
+      lines.slice(1).forEach((line, n) => {
+        const v = line.split(sep).map((x) => x.trim()), o = {};
+        head.forEach((h, i) => { o[h] = v[i] ?? ''; });
+        const hit = ['customer', 'category', 'segment'].map((k) => [k, o[k] || '']).flatMap(([k, val]) =>
+          val.length > LIMITS.field ? [[k, 'Campo muito longo', val]] : THREATS.filter(([, re]) => re.test(val)).map(([name]) => [k, name, val]));
+        if (hit.length) { q.threats++; if (blocked.length < 20) blocked.push({ line: n + 2, ...hit[0] && { col: hit[0][0], kind: hit[0][1], val: hit[0][2] } }); return; }
+        if (need.some((h) => !o[h])) { q.missing++; return; }
+        const amount = num(o.amount), cost = num(o.cost);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(o.date) || isNaN(Date.parse(o.date)) || !(amount > 0) || amount > 1e6) { q.invalid++; return; }
+        const k = [o.date, o.customer, o.category, amount].join('|');
+        if (seen.has(k)) { q.duplicates++; return; }
+        seen.add(k);
+        orders.push({ date: o.date, customer: o.customer, segment: o.segment || 'Sem segmento', category: o.category, amount, cost: isNaN(cost) ? null : cost });
       });
+      q.valid = orders.length;
+      pending = { orders, q, name: file.name };
+      $('msg').textContent = '';
+      $('review').innerHTML = `<div class="panel review"><h3>Revisão antes de importar · ${esc(file.name)}</h3>
+        <p class="muted">${(file.size / 1024).toFixed(1)} KB · ${q.rows} linhas · <b class="ok">${q.valid} aprovadas</b> · ${q.missing + q.invalid + q.duplicates} com erros · <b class="${q.threats ? 'err' : 'ok'}">${q.threats} bloqueadas por segurança</b></p>
+        ${blocked.length ? `<table><tr><th>Linha</th><th>Coluna</th><th>Motivo</th><th>Conteúdo (neutralizado)</th></tr>${blocked.map((b) => `<tr><td>${b.line}</td><td>${b.col}</td><td class="err">${b.kind}</td><td><code>${esc(b.val.slice(0, 60))}</code></td></tr>`).join('')}</table>` : '<p class="ok">Nenhum conteúdo malicioso encontrado.</p>'}
+        ${orders.length ? `<p class="muted" style="margin-top:1rem">Pré-visualização:</p><table><tr><th>date</th><th>customer</th><th>category</th><th>amount</th><th>cost</th></tr>${orders.slice(0, 5).map((o) => `<tr><td>${o.date}</td><td>${esc(o.customer)}</td><td>${esc(o.category)}</td><td>${o.amount}</td><td>${o.cost ?? ''}</td></tr>`).join('')}</table>` : ''}
+        <div class="row" style="margin-top:1rem">${orders.length ? '<button class="btn btn-primary" onclick="approveImport()">Aprovar importação</button>' : ''}<button class="btn" onclick="cancelImport()">Cancelar</button></div></div>`;
     }
+
+    function approveImport() {
+      if (!pending) return;
+      const { orders, q, name } = pending;
+      cancelImport();
+      save(orders, q, `importado de ${name}`);
+      msg(`${q.valid} de ${q.rows} linhas importadas. Detalhes em Qualidade.`);
+    }
+    function cancelImport() { pending = null; $('review').innerHTML = ''; }
 
     function addOrder(e) {
       e.preventDefault();
       const f = new FormData(e.target), cost = f.get('cost');
       const o = { date: f.get('date'), customer: f.get('customer').trim(), segment: 'Sem segmento', category: f.get('category').trim(), amount: +f.get('amount'), cost: cost === '' ? null : +cost };
-      const orders = state ? state.orders : [], q = state ? state.quality : { rows: 0, valid: 0, missing: 0, invalid: 0, duplicates: 0 };
+      const bad = [o.customer, o.category].flatMap((v) => v.length > LIMITS.field ? ['Campo muito longo'] : THREATS.filter(([, re]) => re.test(v)).map(([n]) => n));
+      if (bad.length) return msg(`Bloqueado por segurança: ${bad[0]}.`, true);
+      const orders = state ? state.orders : [], q = state ? state.quality : { rows: 0, valid: 0, missing: 0, invalid: 0, duplicates: 0, threats: 0 };
       orders.push(o); q.rows++; q.valid++;
-      save(orders, q, state ? state.source + ' + manual' : 'introdução manual');
+      save(orders, q, state ? state.source + ' + manual' : 'entrada manual');
       e.target.reset();
-      msg(`Encomenda de ${eur(o.amount)} adicionada. As métricas foram recalculadas.`);
+      msg(`Pedido de ${eur(o.amount)} adicionado. As métricas foram recalculadas.`);
     }
 
     function exportCSV() {
@@ -218,7 +254,7 @@
       const csv = 'date,customer,segment,category,amount,cost\n' + state.orders.map((o) => [o.date, o.customer, o.segment, o.category, o.amount, o.cost ?? ''].join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = 'quantum-encomendas.csv';
+      a.download = 'quantum-pedidos.csv';
       a.click();
       URL.revokeObjectURL(a.href);
     }
@@ -260,21 +296,21 @@
       $('cats').innerHTML = [...new Set([...Object.keys(CATS), ...orders.map((o) => o.category)])].map((c) => `<option value="${esc(c)}">`).join('');
       if (!orders.length) {
         $('status').textContent = 'Sem dados';
-        $('banner').innerHTML = 'Ainda não há dados. <a data-go="data">Importe um CSV, adicione encomendas ou gere dados de exemplo →</a>';
+        $('banner').innerHTML = 'Ainda não há dados. <a data-go="data">Importe um CSV, adicione pedidos ou gere dados de exemplo →</a>';
         document.querySelectorAll('.kpis, #anomalies-list').forEach((el) => { el.innerHTML = ''; });
         document.querySelectorAll('.chart-container').forEach((el) => Plotly.purge(el));
         return;
       }
       const ref = orders.reduce((m, o) => o.date > m ? o.date : m, '');
       const win = (a, b) => orders.filter((o) => o.date > addDays(ref, -b) && o.date <= addDays(ref, -a));
-      $('status').textContent = `${orders.length.toLocaleString('pt-PT')} encomendas · até ${ref}`;
-      $('banner').innerHTML = `Fonte: <b>${esc(state.source)}</b> · atualizado ${new Date(state.updated).toLocaleString('pt-PT')}. <a data-go="data">Usar os meus dados →</a>`;
+      $('status').textContent = `${orders.length.toLocaleString('pt-BR')} pedidos · até ${ref}`;
+      $('banner').innerHTML = `Fonte: <b>${esc(state.source)}</b> · atualizado ${new Date(state.updated).toLocaleString('pt-BR')}. <a data-go="data">Usar os meus dados →</a>`;
 
       // Overview: last 30 days vs previous 30
       const cur = stats(win(0, 30)), prev = stats(win(30, 60));
       $('kpis').innerHTML = kpi('Receita (30 dias)', eur(cur.rev), change(cur.rev, prev.rev))
         + kpi('Margem bruta', pct(cur.margin), cur.margin != null && prev.margin ? change(cur.margin, prev.margin) : null)
-        + kpi('Encomendas', cur.orders.toLocaleString('pt-PT'), change(cur.orders, prev.orders))
+        + kpi('Pedidos', cur.orders.toLocaleString('pt-BR'), change(cur.orders, prev.orders))
         + kpi('Ticket médio', eur(cur.ticket), change(cur.ticket, prev.ticket))
         + kpi('Clientes compradores', cur.customers, change(cur.customers, prev.customers));
 
@@ -340,11 +376,12 @@
 
       // Data quality from the last import
       const q = state.quality, rejected = q.rows - q.valid;
-      $('kpis-quality').innerHTML = box('Linhas lidas', q.rows.toLocaleString('pt-PT'), `${q.valid.toLocaleString('pt-PT')} válidas`)
+      $('kpis-quality').innerHTML = box('Linhas lidas', q.rows.toLocaleString('pt-BR'), `${q.valid.toLocaleString('pt-BR')} válidas`)
         + box('Completude', pct(q.rows ? q.valid / q.rows : 1), rejected ? `${rejected} linhas rejeitadas` : 'sem rejeições', rejected ? 'down' : 'up')
         + box('Campos em falta', q.missing, 'linhas sem date/customer/category/amount', q.missing ? 'down' : '')
         + box('Valores inválidos', q.invalid, 'data mal formatada ou valor ≤ 0', q.invalid ? 'down' : '')
-        + box('Duplicados', q.duplicates, 'removidos automaticamente', q.duplicates ? 'down' : '');
+        + box('Duplicados', q.duplicates, 'removidos automaticamente', q.duplicates ? 'down' : '')
+        + box('Bloqueadas por segurança', q.threats ?? 0, 'fórmulas, SQL, scripts ou controle', q.threats ? 'down' : 'up');
     }
 
     function show(section) {

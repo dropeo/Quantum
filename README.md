@@ -69,7 +69,9 @@ Quantum transforms raw retail data into actionable insights through a complete d
 
 ## 🌐 Demo Online
 
-📊 **[Quantum Demo · quantum-system-alpha.vercel.app](https://quantum-system-alpha.vercel.app)** — Demonstração ao vivo do dashboard com dados simulados e análise de negócio.
+📊 **[Quantum Demo · quantum-system-alpha.vercel.app](https://quantum-system-alpha.vercel.app)** — Versão web 100% no navegador: importe as suas vendas em CSV (ou gere 12 meses de exemplo) e veja KPIs, retenção, previsão com intervalo de 95%, anomalias por z-score e qualidade dos dados.
+
+**Importação segura:** cada arquivo passa por verificação (extensão, tipo, até 5 MB, UTF-8, sem binário), análise célula a célula (injeção de fórmula, SQL, scripts/HTML, caracteres de controle) e revisão com pré-visualização antes de ser aprovado. Linhas suspeitas ficam em quarentena e nada é enviado para servidor.
 
 ---
 
