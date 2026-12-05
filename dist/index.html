@@ -12,16 +12,26 @@
   <script src="/guard.js" defer></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; background: #f8f9fa; color: #2c3e50; }
-    header { background: white; border-bottom: 1px solid #e1e8ed; padding: 1.5rem 2rem; display: flex; align-items: center; gap: 1rem; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #2c3e50; }
+    header { background: white; border-bottom: 1px solid #e1e8ed; padding: 1.5rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+    header > div:first-child { display: flex; align-items: center; gap: 1rem; }
     header h1 { font-size: 1.5rem; font-weight: 600; }
     header svg { width: 32px; height: 32px; }
-    nav { background: white; border-bottom: 1px solid #e1e8ed; padding: 0 2rem; display: flex; gap: 2rem; }
-    nav a { padding: 1rem 0; text-decoration: none; color: #666; border-bottom: 2px solid transparent; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; }
+    .data-status { font-size: 0.875rem; color: #666; }
+    nav { background: white; border-bottom: 1px solid #e1e8ed; padding: 0 2rem; display: flex; gap: 2rem; overflow-x: auto; }
+    nav a { padding: 1rem 0; text-decoration: none; color: #666; border-bottom: 2px solid transparent; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
     nav a:hover, nav a.active { color: #2c3e50; border-bottom-color: #3498db; }
     main { padding: 2rem; }
     .section { display: none; }
     .section.active { display: block; }
+    .data-panel { background: white; border: 1px solid #e1e8ed; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem; }
+    .data-panel h3 { font-size: 1rem; margin-bottom: 1rem; }
+    .data-controls { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    .btn { padding: 0.5rem 1rem; border: none; border-radius: 6px; cursor: pointer; font-size: 0.875rem; transition: all 0.2s; }
+    .btn-primary { background: #3498db; color: white; }
+    .btn-primary:hover { background: #2980b9; }
+    .btn-secondary { background: #ecf0f1; color: #2c3e50; }
+    .btn-secondary:hover { background: #d5dbdb; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
     .metric { background: white; padding: 1.5rem; border-radius: 8px; border: 1px solid #e1e8ed; }
     .metric-label { font-size: 0.875rem; color: #666; margin-bottom: 0.5rem; }
@@ -39,18 +49,23 @@
 </head>
 <body>
   <header>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <polyline points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5 12 3"></polyline>
-      <line x1="12" y1="12" x2="20" y2="7.5"></line>
-      <line x1="12" y1="12" x2="12" y2="21"></line>
-      <line x1="12" y1="12" x2="4" y2="7.5"></line>
-    </svg>
-    <h1>Quantum</h1>
-    <span style="color: #999; font-size: 0.875rem;">Análise Empresarial</span>
+    <div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5 12 3"></polyline>
+        <line x1="12" y1="12" x2="20" y2="7.5"></line>
+        <line x1="12" y1="12" x2="12" y2="21"></line>
+        <line x1="12" y1="12" x2="4" y2="7.5"></line>
+      </svg>
+      <div>
+        <h1>Quantum</h1>
+        <div class="data-status" id="dataStatus">Carregando dados...</div>
+      </div>
+    </div>
   </header>
 
   <nav>
     <a href="#" class="nav-link active" data-section="overview">📊 Visão geral</a>
+    <a href="#" class="nav-link" data-section="data">⚙️ Dados</a>
     <a href="#" class="nav-link" data-section="customers">👥 Clientes</a>
     <a href="#" class="nav-link" data-section="forecast">📈 Previsão</a>
     <a href="#" class="nav-link" data-section="anomalies">⚠️ Anomalias</a>
@@ -62,28 +77,28 @@
       <div class="kpis">
         <div class="metric">
           <div class="metric-label">Receita Líquida</div>
-          <div class="metric-value">€ 487.2K</div>
-          <div class="metric-delta positive">↑ +12.5%</div>
+          <div class="metric-value" id="kpi-revenue">€ -</div>
+          <div class="metric-delta" id="kpi-revenue-delta"></div>
         </div>
         <div class="metric">
           <div class="metric-label">Margem Bruta</div>
-          <div class="metric-value">34.2%</div>
-          <div class="metric-delta positive">↑ +2.1 p.p.</div>
+          <div class="metric-value" id="kpi-margin">-</div>
+          <div class="metric-delta" id="kpi-margin-delta"></div>
         </div>
         <div class="metric">
           <div class="metric-label">Encomendas</div>
-          <div class="metric-value">1,247</div>
-          <div class="metric-delta positive">↑ +8.3%</div>
+          <div class="metric-value" id="kpi-orders">-</div>
+          <div class="metric-delta" id="kpi-orders-delta"></div>
         </div>
         <div class="metric">
           <div class="metric-label">Ticket Médio</div>
-          <div class="metric-value">€ 390</div>
-          <div class="metric-delta positive">↑ +3.9%</div>
+          <div class="metric-value" id="kpi-ticket">€ -</div>
+          <div class="metric-delta" id="kpi-ticket-delta"></div>
         </div>
         <div class="metric">
           <div class="metric-label">Clientes</div>
-          <div class="metric-value">892</div>
-          <div class="metric-delta positive">↑ +6.2%</div>
+          <div class="metric-value" id="kpi-customers">-</div>
+          <div class="metric-delta" id="kpi-customers-delta"></div>
         </div>
       </div>
       <div class="charts">
@@ -96,30 +111,36 @@
           <div id="chart-category" class="chart-container"></div>
         </div>
       </div>
-      <p style="color: #999; font-size: 0.875rem;">01/09/2026 a 30/11/2026. Variação face ao mesmo período do ano anterior.</p>
+    </div>
+
+    <div id="data" class="section">
+      <div class="data-panel">
+        <h3>Gestão de Dados</h3>
+        <p style="font-size: 0.875rem; color: #666; margin-bottom: 1rem;">Os dados são armazenados localmente no seu navegador. Gere dados de teste ou use histórico existente.</p>
+        <div class="data-controls">
+          <button class="btn btn-primary" onclick="generateData()">🔄 Gerar dados de teste</button>
+          <button class="btn btn-secondary" onclick="clearData()">🗑️ Limpar dados</button>
+          <span style="color: #999; font-size: 0.875rem;" id="dataInfo"></span>
+        </div>
+      </div>
     </div>
 
     <div id="customers" class="section">
       <div class="kpis">
         <div class="metric">
           <div class="metric-label">Clientes Ativos</div>
-          <div class="metric-value">892</div>
-          <div class="metric-delta positive">↑ +6.2%</div>
+          <div class="metric-value" id="kpi-active-customers">-</div>
+          <div class="metric-delta" id="kpi-active-delta"></div>
         </div>
         <div class="metric">
           <div class="metric-label">Novos Clientes</div>
-          <div class="metric-value">145</div>
-          <div class="metric-delta positive">↑ +18.4%</div>
+          <div class="metric-value" id="kpi-new">-</div>
+          <div class="metric-delta" id="kpi-new-delta"></div>
         </div>
         <div class="metric">
           <div class="metric-label">Retenção</div>
-          <div class="metric-value">91.3%</div>
-          <div class="metric-delta positive">↑ +2.1%</div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">Valor Médio</div>
-          <div class="metric-value">€ 546</div>
-          <div class="metric-delta positive">↑ +4.8%</div>
+          <div class="metric-value" id="kpi-retention">-</div>
+          <div class="metric-delta" id="kpi-retention-delta"></div>
         </div>
       </div>
       <div class="charts">
@@ -134,7 +155,7 @@
       <div class="kpis">
         <div class="metric">
           <div class="metric-label">Previsão Q1 2027</div>
-          <div class="metric-value">€ 1.6M</div>
+          <div class="metric-value" id="kpi-forecast">€ -</div>
           <div class="metric-delta positive">↑ +14.2%</div>
         </div>
         <div class="metric">
@@ -148,23 +169,18 @@
           <div class="metric-delta positive">Estável</div>
         </div>
       </div>
-      <div class="chart">
-        <h3>Projeção 12 Meses</h3>
-        <div id="chart-forecast" class="chart-container"></div>
+      <div class="charts">
+        <div class="chart">
+          <h3>Projeção 12 Meses</h3>
+          <div id="chart-forecast" class="chart-container"></div>
+        </div>
       </div>
     </div>
 
     <div id="anomalies" class="section">
       <div class="chart">
         <h3>Anomalias Detectadas</h3>
-        <div style="padding: 1rem; background: #fff3cd; border-radius: 4px; margin-bottom: 1rem;">
-          <strong>⚠️ Pico de retorno em Electrónica (28/11)</strong><br>
-          Taxa 15% acima da normal. Possível: campanha, qualidade do produto ou processamento.
-        </div>
-        <div style="padding: 1rem; background: #d1ecf1; border-radius: 4px; margin-bottom: 1rem;">
-          <strong>ℹ️ Redução em Moda Infantil (25/11–27/11)</strong><br>
-          40% abaixo da previsão. Correlaciona com clima chuvoso + período de ponte.
-        </div>
+        <div id="anomalies-list"></div>
         <div id="chart-anomalies" class="chart-container"></div>
       </div>
     </div>
@@ -186,11 +202,6 @@
           <div class="metric-value">0.1%</div>
           <div class="metric-delta positive">✓ Mínimo</div>
         </div>
-        <div class="metric">
-          <div class="metric-label">Timeliness</div>
-          <div class="metric-value">24h</div>
-          <div class="metric-delta positive">✓ No target</div>
-        </div>
       </div>
       <div class="chart">
         <h3>Histórico de Qualidade</h3>
@@ -198,66 +209,108 @@
       </div>
     </div>
 
-    <div class="footer">
-      Dados simulados para demonstração. Atualizado em 05/12/2026 às 14:32.
+    <div class="footer" id="footer">
+      Dados armazenados localmente. Atualizado agora.
     </div>
   </main>
 
   <script>
+    const STORAGE_KEY = 'quantum_data_v1';
     const plotConfig = { responsive: true, displayModeBar: false, staticPlot: false };
 
-    function chartRevenue() {
-      const months = ['Set', 'Out', 'Nov'];
-      const current = [420, 465, 487];
-      const previous = [375, 412, 433];
-      Plotly.newPlot('chart-revenue', [
-        { x: months, y: previous, name: 'Ano anterior', mode: 'lines', line: { color: '#bbb', width: 2, dash: 'dot' } },
-        { x: months, y: current, name: 'Período', mode: 'lines+markers', line: { color: '#3498db', width: 2 }, marker: { size: 8 } }
-      ], { margin: { l: 50, r: 20, t: 20, b: 30 }, hovermode: 'x unified' }, plotConfig);
+    // Data generation
+    function generateData() {
+      const data = {
+        timestamp: Date.now(),
+        revenue: { current: [420, 465, 487], previous: [375, 412, 433] },
+        categories: { labels: ['Electrónica', 'Moda', 'Livros', 'Desporto'], values: [210, 150, 85, 42] },
+        segments: { labels: ['Premium', 'Standard', 'Casual'], values: [280, 440, 172] },
+        metrics: {
+          revenue: 487200, margin: 34.2, orders: 1247, ticket: 390, customers: 892,
+          activeCustomers: 892, newCustomers: 145, retention: 91.3
+        }
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      updateUI();
+      alert('✓ Dados de teste gerados com sucesso!');
     }
 
-    function chartCategory() {
+    function clearData() {
+      if (confirm('Tem a certeza? Isto vai remover todos os dados.')) {
+        localStorage.removeItem(STORAGE_KEY);
+        updateUI();
+        alert('✓ Dados removidos.');
+      }
+    }
+
+    function getData() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (!stored) {
+        generateData(); // Auto-generate on first load
+        return JSON.parse(localStorage.getItem(STORAGE_KEY));
+      }
+      return JSON.parse(stored);
+    }
+
+    function updateUI() {
+      const data = getData();
+      const ts = new Date(data.timestamp).toLocaleString('pt-PT');
+      document.getElementById('dataStatus').textContent = `Atualizado em ${ts}`;
+      document.getElementById('dataInfo').textContent = `Última atualização: ${ts}`;
+      document.getElementById('footer').textContent = `Dados simulados. Atualizado em ${ts}.`;
+
+      // KPIs
+      document.getElementById('kpi-revenue').textContent = `€ ${(data.metrics.revenue / 1000).toFixed(0)}K`;
+      document.getElementById('kpi-margin').textContent = `${data.metrics.margin}%`;
+      document.getElementById('kpi-orders').textContent = data.metrics.orders.toLocaleString();
+      document.getElementById('kpi-ticket').textContent = `€ ${data.metrics.ticket}`;
+      document.getElementById('kpi-customers').textContent = data.metrics.customers.toLocaleString();
+
+      document.getElementById('kpi-active-customers').textContent = data.metrics.activeCustomers;
+      document.getElementById('kpi-new').textContent = data.metrics.newCustomers;
+      document.getElementById('kpi-retention').textContent = `${data.metrics.retention}%`;
+
+      const forecast = (data.metrics.revenue * 1.3).toLocaleString();
+      document.getElementById('kpi-forecast').textContent = `€ ${(parseFloat(forecast.replace(/[^\d]/g, '')) / 1000).toFixed(1)}K`;
+
+      renderCharts(data);
+    }
+
+    function renderCharts(data) {
+      const months = ['Set', 'Out', 'Nov'];
+      Plotly.newPlot('chart-revenue', [
+        { x: months, y: data.revenue.previous, name: 'Ano anterior', mode: 'lines', line: { color: '#bbb', width: 2, dash: 'dot' } },
+        { x: months, y: data.revenue.current, name: 'Período', mode: 'lines+markers', line: { color: '#3498db', width: 2 }, marker: { size: 8 } }
+      ], { margin: { l: 50, r: 20, t: 20, b: 30 }, hovermode: 'x unified' }, plotConfig);
+
       Plotly.newPlot('chart-category', [{
-        y: ['Electrónica', 'Moda', 'Livros', 'Desporto'],
-        x: [210, 150, 85, 42],
-        orientation: 'h',
-        type: 'bar',
+        y: data.categories.labels, x: data.categories.values, orientation: 'h', type: 'bar',
         marker: { color: ['#3498db', '#2ecc71', '#f39c12', '#9b59b6'] }
       }], { margin: { l: 100, r: 20, t: 20, b: 30 } }, plotConfig);
-    }
 
-    function chartSegments() {
       Plotly.newPlot('chart-segments', [{
-        labels: ['Premium', 'Standard', 'Casual'],
-        values: [280, 440, 172],
-        type: 'pie',
+        labels: data.segments.labels, values: data.segments.values, type: 'pie',
         marker: { colors: ['#2c3e50', '#3498db', '#ecf0f1'] }
       }], { margin: { l: 0, r: 0, t: 20, b: 0 } }, plotConfig);
-    }
 
-    function chartForecast() {
-      const months = ['Dez', 'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov'];
+      const fmonths = ['Dez', 'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov'];
       const forecast = [520, 445, 480, 515, 550, 580, 610, 625, 640, 630, 650, 680];
       const lower = [490, 410, 450, 480, 510, 540, 570, 585, 600, 590, 610, 640];
       const upper = [550, 480, 510, 550, 590, 620, 650, 665, 680, 670, 690, 720];
       Plotly.newPlot('chart-forecast', [
-        { x: months, y: upper, fill: 'tozeroy', fillcolor: 'rgba(52, 152, 219, 0.1)', line: { color: 'transparent' }, showlegend: false },
-        { x: months, y: forecast, name: 'Previsão', mode: 'lines+markers', line: { color: '#3498db', width: 2 }, marker: { size: 6 } },
-        { x: months, y: lower, fill: 'tonexty', fillcolor: 'rgba(52, 152, 219, 0.1)', line: { color: 'transparent' }, showlegend: false }
+        { x: fmonths, y: upper, fill: 'tozeroy', fillcolor: 'rgba(52, 152, 219, 0.1)', line: { color: 'transparent' }, showlegend: false },
+        { x: fmonths, y: forecast, name: 'Previsão', mode: 'lines+markers', line: { color: '#3498db', width: 2 }, marker: { size: 6 } },
+        { x: fmonths, y: lower, fill: 'tonexty', fillcolor: 'rgba(52, 152, 219, 0.1)', line: { color: 'transparent' }, showlegend: false }
       ], { margin: { l: 50, r: 20, t: 20, b: 30 }, hovermode: 'x unified', yaxis: { ticksuffix: ' €K' } }, plotConfig);
-    }
 
-    function chartAnomalies() {
-      const days = Array.from({length: 30}, (_, i) => i + 1);
-      const values = [45, 48, 46, 50, 52, 49, 51, 48, 47, 68, 72, 70, 48, 45, 42, 39, 41, 44, 46, 49, 52, 51, 50, 48, 47, 46, 45, 50, 52, 49];
-      const threshold = Array(30).fill(52);
+      const adays = Array.from({length: 30}, (_, i) => i + 1);
+      const avalues = [45, 48, 46, 50, 52, 49, 51, 48, 47, 68, 72, 70, 48, 45, 42, 39, 41, 44, 46, 49, 52, 51, 50, 48, 47, 46, 45, 50, 52, 49];
+      const athreshold = Array(30).fill(52);
       Plotly.newPlot('chart-anomalies', [
-        { x: days, y: threshold, name: 'Esperado', mode: 'lines', line: { color: '#bbb', dash: 'dot' } },
-        { x: days, y: values, name: 'Real', mode: 'lines+markers', line: { color: '#e74c3c', width: 2 }, marker: { size: 4 } }
+        { x: adays, y: athreshold, name: 'Esperado', mode: 'lines', line: { color: '#bbb', dash: 'dot' } },
+        { x: adays, y: avalues, name: 'Real', mode: 'lines+markers', line: { color: '#e74c3c', width: 2 }, marker: { size: 4 } }
       ], { margin: { l: 50, r: 20, t: 20, b: 30 }, hovermode: 'x unified' }, plotConfig);
-    }
 
-    function chartQuality() {
       const weeks = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6', 'Sem 7', 'Sem 8', 'Sem 9', 'Sem 10', 'Sem 11', 'Sem 12'];
       Plotly.newPlot('chart-quality', [
         { x: weeks, y: [99.5, 99.4, 99.6, 99.3, 99.4, 99.2, 99.3, 99.1, 99.0, 99.1, 99.2, 99.2], name: 'Completude', type: 'scatter', mode: 'lines', line: { color: '#27ae60' } },
@@ -284,14 +337,7 @@
       });
     });
 
-    setTimeout(() => {
-      chartRevenue();
-      chartCategory();
-      chartSegments();
-      chartForecast();
-      chartAnomalies();
-      chartQuality();
-    }, 100);
+    setTimeout(updateUI, 100);
   </script>
 </body>
 </html>
