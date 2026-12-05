@@ -78,12 +78,12 @@
 
     <div id="forecast" class="section">
       <div class="kpis" id="kpis-forecast"></div>
-      <div class="chart"><h3>Receita mensal e projeção a 3 meses (regressão linear, intervalo 95%)</h3><div id="chart-forecast" class="chart-container"></div></div>
+      <div class="chart"><h3>Receita mensal e projeção para 3 meses</h3><div id="chart-forecast" class="chart-container"></div></div>
     </div>
 
     <div id="anomalies" class="section">
       <div class="chart">
-        <h3>Receita diária — últimos 90 dias (anomalia: |z| &gt; 2,5)</h3>
+        <h3>Receita diária — últimos 90 dias</h3>
         <div id="chart-anomalies" class="chart-container"></div>
         <div id="anomalies-list"></div>
       </div>
@@ -91,13 +91,12 @@
 
     <div id="quality" class="section">
       <div class="kpis" id="kpis-quality"></div>
-      <div class="panel muted">Cada importação passa por 3 etapas: <b>verificação do arquivo</b> (extensão .csv, tipo, até 5 MB, texto UTF-8, sem binário), <b>análise de cada célula</b> (injeção de fórmula, SQL, scripts/HTML, caracteres de controle, tamanho) e <b>revisão humana</b> com pré-visualização antes de aprovar. Linhas suspeitas ficam em quarentena; erros de formato e duplicados são rejeitados. Os dados nunca saem do navegador e o texto é sempre mostrado escapado.</div>
     </div>
 
     <div id="data" class="section">
       <div class="panel">
         <h3>Fonte de dados</h3>
-        <p class="muted">Tudo é processado no seu navegador. Nada é enviado para um servidor. Cada arquivo é verificado e revisto antes de entrar.</p>
+        <p class="muted">Os seus dados ficam só no seu navegador.</p>
         <div class="row">
           <label class="btn btn-primary">📂 Importar CSV<input type="file" accept=".csv,text/csv" hidden onchange="importCSV(this.files[0]); this.value=''"></label>
           <button class="btn" onclick="generate()">🎲 Gerar dados de exemplo</button>
