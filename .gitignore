@@ -10,3 +10,6 @@ data/
 .ipynb_checkpoints/
 .vscode/
 .idea/
+
+.vercel
+.env*
