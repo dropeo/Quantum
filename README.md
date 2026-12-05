@@ -73,6 +73,8 @@ Quantum transforms raw retail data into actionable insights through a complete d
 
 **Importação segura:** cada arquivo passa por verificação (extensão, tipo, até 5 MB, UTF-8, sem binário), análise célula a célula (injeção de fórmula, SQL, scripts/HTML, caracteres de controle) e revisão com pré-visualização antes de ser aprovado. Linhas suspeitas ficam em quarentena e nada é enviado para servidor.
 
+**Como os números são calculados (versão web):** KPIs comparam os últimos 30 dias com os 30 anteriores; clientes ativos = compraram nos últimos 90 dias, retenção = clientes do trimestre anterior que voltaram; previsão = regressão linear sobre os meses completos, com intervalo de 95% (±1,96σ dos resíduos); anomalias = dias dos últimos 90 com |z-score| > 2,5 da receita diária.
+
 ---
 
 ## 🚀 Quick Start
