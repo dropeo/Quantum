@@ -67,6 +67,12 @@ Quantum transforms raw retail data into actionable insights through a complete d
 
 ---
 
+## 🌐 Demo Online
+
+📊 **[Quantum Demo · quantum-system-alpha.vercel.app](https://quantum-system-alpha.vercel.app)** — Demonstração ao vivo do dashboard com dados simulados e análise de negócio.
+
+---
+
 ## 🚀 Quick Start
 
 ### Docker (Recommended)
