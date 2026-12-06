@@ -8,7 +8,7 @@
   <meta property="og:description" content="Análise de vendas: importe um CSV e obtenha KPIs, previsão de receita, segmentação de clientes, detecção de anomalias e verificação da qualidade dos dados.">
   <meta property="og:url" content="https://quantum-system-alpha.vercel.app/" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://quantum-system-alpha.vercel.app/card2.png" />
+  <meta property="og:image" content="https://quantum-system-alpha.vercel.app/social.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -63,7 +63,9 @@
     code { font-size: .82em; background: var(--line-soft); padding: 1px 6px; border-radius: 3px; }
     .err { color: var(--neg); } .ok { color: var(--pos); } .review { border-color: var(--gold); }
 
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    @media (min-width: 900px) { #kpis { grid-template-columns: repeat(5, 1fr); } }
+    @media (min-width: 600px) and (max-width: 899px) { #kpis { grid-template-columns: repeat(6, 1fr); } #kpis > * { grid-column: span 2; } #kpis > :nth-child(n+4) { grid-column: span 3; } }
     .metric { position: relative; padding: 1.4rem 1.5rem; }
     .metric::before { content: ""; position: absolute; left: 0; top: 0; width: 28px; height: 2px; background: var(--gold); }
     .metric-label { font-size: .72rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: .6rem; }
