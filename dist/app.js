@@ -284,3 +284,47 @@ $('order-form').addEventListener('submit', addOrder);
 
 if (!state) generate(); else render();
 $('msg').textContent = '';
+
+// Inclinação 3D dos indicadores: mola por eixo (resposta 0,55 s, amortecimento 0,8) no cartão sob o mouse.
+// Delegado no documento porque os cartões são redesenhados; só com mouse e sem "reduzir movimento".
+(() => {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const w = (2 * Math.PI) / 0.55, k = w * w, c = 2 * 0.8 * w;
+  const live = new Map();   // cartão → { rx, ry, glow }, só enquanto se move
+  let raf = 0, last = 0, hovered = null;
+  const frame = (t) => {
+    const dt = Math.min((t - last) / 1000, 1 / 30);
+    last = t;
+    for (const [el, s] of live) {
+      let moving = false;
+      for (const a of [s.rx, s.ry, s.glow]) {
+        a.vel += (k * (a.target - a.pos) - c * a.vel) * dt;
+        a.pos += a.vel * dt;
+        if (Math.abs(a.vel) > 0.005 || Math.abs(a.target - a.pos) > 0.005) moving = true;
+      }
+      el.style.transform = `rotateX(${s.rx.pos}deg) rotateY(${s.ry.pos}deg)`;
+      el.style.setProperty('--glow', Math.max(0, s.glow.pos).toFixed(3));
+      if (!moving && el !== hovered) live.delete(el);
+    }
+    raf = live.size ? requestAnimationFrame(frame) : 0;
+  };
+  const spring = () => ({ pos: 0, vel: 0, target: 0 });
+  const state = (el) => live.get(el) || live.set(el, { rx: spring(), ry: spring(), glow: spring() }).get(el);
+  const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const release = (el) => { const s = live.get(el); if (s) s.rx.target = s.ry.target = s.glow.target = 0; };
+  document.addEventListener('pointermove', (e) => {
+    const el = e.target.closest?.('.metric');
+    if (hovered && hovered !== el) release(hovered);
+    hovered = el;
+    if (!el) return kick();
+    const r = el.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+    const s = state(el);
+    s.rx.target = (0.5 - ny) * 14;
+    s.ry.target = (nx - 0.5) * 18;
+    s.glow.target = 1;
+    el.style.setProperty('--gx', `${nx * 100}%`);
+    el.style.setProperty('--gy', `${ny * 100}%`);
+    kick();
+  });
+  document.documentElement.addEventListener('pointerleave', () => { if (hovered) release(hovered); hovered = null; kick(); });
+})();
