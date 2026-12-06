@@ -13,3 +13,6 @@ data/
 
 .vercel
 .env*
+.coverage
+coverage.xml
+htmlcov/

@@ -13,14 +13,14 @@ import streamlit as st
 from quantum.config import data_paths
 
 # Paleta categórica validada para daltonismo (ordem fixa; nunca reciclada).
-SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
-SEQUENTIAL = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
-CRITICAL = "#dc3c3d"
-GOOD = "#0aac23"
-INK = "#191919"
-INK_2 = "#666666"
-GRID = "#e7e7e7"
-AXIS = "#c2c2c2"
+SERIES = ["#14284b", "#a8844b", "#5f7f6e", "#8a94a6", "#7a4f5a", "#2f7d5b", "#4a6fa5", "#b4453a"]
+SEQUENTIAL = ["#e8ecf3", "#c5cfdf", "#9cacc6", "#7389ab", "#4c668f", "#2c4570", "#14284b"]
+CRITICAL = "#b4453a"
+GOOD = "#2f7d5b"
+INK = "#1b2433"
+INK_2 = "#6b7280"
+GRID = "#ebe6dc"
+AXIS = "#d6cfc1"
 
 CATEGORY_COLORS = {
     "Eletrónica": SERIES[0],
