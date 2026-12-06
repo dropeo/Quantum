@@ -13,11 +13,11 @@ toolbarMode = "minimal"
 
 [theme]
 base = "light"
-primaryColor = "#257de0"
-backgroundColor = "#f9f9f9"
+primaryColor = "#14284b"
+backgroundColor = "#f6f4ef"
 secondaryBackgroundColor = "#ffffff"
-textColor = "#191919"
-borderColor = "#e7e7e7"
+textColor = "#1b2433"
+borderColor = "#e6e1d6"
 showWidgetBorder = true
-baseRadius = "0.5rem"
+baseRadius = "0.25rem"
 font = "sans-serif"

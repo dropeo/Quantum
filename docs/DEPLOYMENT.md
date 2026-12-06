@@ -148,13 +148,10 @@ spec:
 from airflow import DAG
 from airflow.operators.docker_operator import DockerOperator
 
-dag = DAG('quantum_pipeline', schedule_interval='0 2 * * *')
+dag = DAG("quantum_pipeline", schedule_interval="0 2 * * *")
 
 task = DockerOperator(
-    task_id='run_pipeline',
-    image='quantum:latest',
-    command='python -m quantum',
-    dag=dag
+    task_id="run_pipeline", image="quantum:latest", command="python -m quantum", dag=dag
 )
 ```
 
