@@ -34,6 +34,13 @@
 
     header { background: var(--navy-2); color: #fff; padding: 1.4rem 2.5rem; display: flex; align-items: center; gap: 1rem; }
     header .logo { width: 30px; height: 30px; color: var(--gold); }
+    /* Logo: um cubo 3D de verdade, seis faces em ouro que giram devagar */
+    .cube { position: relative; width: 24px; height: 24px; margin: 4px; flex: none; transform-style: preserve-3d; animation: spin 14s linear infinite; }
+    .cube i { position: absolute; inset: 0; border: 1.5px solid var(--gold); background: rgba(168,132,75,.12); }
+    .cube i:nth-child(1) { transform: translateZ(12px); } .cube i:nth-child(2) { transform: rotateY(180deg) translateZ(12px); }
+    .cube i:nth-child(3) { transform: rotateY(90deg) translateZ(12px); } .cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(12px); }
+    .cube i:nth-child(5) { transform: rotateX(90deg) translateZ(12px); } .cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(12px); }
+    @keyframes spin { from { transform: rotateX(-24deg) rotateY(0deg); } to { transform: rotateX(-24deg) rotateY(360deg); } }
     header h1 { font: 500 1.45rem/1.1 var(--serif); letter-spacing: .01em; }
     header .muted { color: #a9b3c4; }
     .muted { font-size: .85rem; color: var(--muted); }
@@ -68,6 +75,11 @@
     @media (min-width: 900px) { #kpis { grid-template-columns: repeat(5, 1fr); } }
     @media (min-width: 600px) and (max-width: 899px) { #kpis { grid-template-columns: repeat(6, 1fr); } #kpis > * { grid-column: span 2; } #kpis > :nth-child(n+4) { grid-column: span 3; } }
     .metric { position: relative; padding: 1.4rem 1.5rem; }
+    /* Indicadores em 3D: o cartão inclina sob o mouse (app.js) e o valor fica à frente */
+    .kpis { perspective: 900px; }
+    .metric { transform-style: preserve-3d; }
+    .metric-value { transform: translateZ(22px); }
+    .metric::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(168,132,75,.14), transparent 60%); opacity: var(--glow, 0); }
     .metric::before { content: ""; position: absolute; left: 0; top: 0; width: 28px; height: 2px; background: var(--gold); }
     .metric-label { font-size: .72rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: .6rem; }
     .metric-value { font: 500 1.9rem/1.1 var(--serif); color: var(--navy); font-variant-numeric: tabular-nums lining-nums; }
@@ -92,7 +104,7 @@
     }
     /* Toque: campos com 16px, senão o Safari do iPhone dá zoom ao focar */
     @media (pointer: coarse) { .row input { font-size: 16px; } }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .cube { transform: rotateX(-24deg) rotateY(35deg); } }
   </style>
 </head>
 <body>
@@ -110,7 +122,7 @@
   </svg>
 
   <header>
-    <svg class="icon logo" viewBox="0 0 24 24" aria-hidden="true"><polyline points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5 12 3"/><line x1="12" y1="12" x2="20" y2="7.5"/><line x1="12" y1="12" x2="12" y2="21"/><line x1="12" y1="12" x2="4" y2="7.5"/></svg>
+    <div class="cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div><h1>Quantum</h1><div class="muted" id="status"></div></div>
   </header>
 
