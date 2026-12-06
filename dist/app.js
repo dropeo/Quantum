@@ -14,12 +14,13 @@ const PLOT = { responsive: true, displayModeBar: false };
 // Chart palette mirrors the CSS tokens in index.html
 const C = { navy: '#14284b', gold: '#a8844b', sage: '#5f7f6e', slate: '#8a94a6', pos: '#2f7d5b', neg: '#b4453a', grid: '#ebe6dc', ink: '#1b2433' };
 const AXIS = { gridcolor: C.grid, zerolinecolor: C.grid, linecolor: C.grid, tickfont: { color: '#6b7280' } };
-const LAYOUT = {
+// fresh axis objects per chart: Plotly writes the detected axis type back into the layout it is given
+const layout = () => ({
   margin: { l: 60, r: 20, t: 10, b: 40 }, hovermode: 'x unified', paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
   font: { family: 'Inter, -apple-system, "Segoe UI", Roboto, sans-serif', size: 12, color: C.ink },
   hoverlabel: { bgcolor: '#fff', bordercolor: C.grid, font: { color: C.ink } },
-  xaxis: { ...AXIS, showgrid: false }, yaxis: AXIS, legend: { orientation: 'h', y: -0.15 },
-};
+  xaxis: { ...AXIS, showgrid: false }, yaxis: { ...AXIS }, legend: { orientation: 'h', y: -0.15 },
+});
 
 let state = null;
 try { state = JSON.parse(localStorage.getItem(KEY)); } catch { /* corrupted storage: start fresh */ }
@@ -197,12 +198,12 @@ function render() {
   const byMonth = {};
   orders.forEach((o) => { const m = o.date.slice(0, 7); byMonth[m] = (byMonth[m] || 0) + o.amount; });
   const months = Object.keys(byMonth).sort();
-  Plotly.react('chart-revenue', [{ x: months.map(monthLabel), y: months.map((m) => byMonth[m]), type: 'bar', marker: { color: C.navy }, hovertemplate: '%{y:,.0f} €<extra></extra>' }], { ...LAYOUT, yaxis: { ...AXIS, ticksuffix: ' €' } }, PLOT);
+  Plotly.react('chart-revenue', [{ x: months.map(monthLabel), y: months.map((m) => byMonth[m]), type: 'bar', marker: { color: C.navy }, hovertemplate: '%{y:,.0f} €<extra></extra>' }], { ...layout(), yaxis: { ...AXIS, ticksuffix: ' €' } }, PLOT);
 
   const byCat = {};
   orders.forEach((o) => { byCat[o.category] = (byCat[o.category] || 0) + o.amount; });
   const cats = Object.keys(byCat).sort((a, b) => byCat[a] - byCat[b]);
-  Plotly.react('chart-category', [{ y: cats, x: cats.map((c) => byCat[c]), type: 'bar', orientation: 'h', marker: { color: C.gold }, hovertemplate: '%{x:,.0f} €<extra></extra>' }], { ...LAYOUT, margin: { l: 100, r: 20, t: 10, b: 40 }, hovermode: 'closest' }, PLOT);
+  Plotly.react('chart-category', [{ y: cats, x: cats.map((c) => byCat[c]), type: 'bar', orientation: 'h', marker: { color: C.gold }, hovertemplate: '%{x:,.0f} €<extra></extra>' }], { ...layout(), margin: { l: 100, r: 20, t: 10, b: 40 }, hovermode: 'closest' }, PLOT);
 
   // Customers: active = bought in last 90 days; retention = share of previous 90-day buyers who bought again
   const first = {}, lastSeg = {};
@@ -215,7 +216,7 @@ function render() {
     + box('Retenção', before.size ? pct(retained / before.size) : '—', before.size ? `${retained} de ${before.size} clientes do trimestre anterior voltaram` : 'precisa de 6 meses de histórico');
   const seg = {};
   active.forEach((c) => { seg[lastSeg[c]] = (seg[lastSeg[c]] || 0) + 1; });
-  Plotly.react('chart-segments', [{ labels: Object.keys(seg), values: Object.values(seg), type: 'pie', hole: .45, marker: { colors: [C.navy, C.gold, C.slate, C.sage] } }], { ...LAYOUT, margin: { l: 0, r: 0, t: 10, b: 10 } }, PLOT);
+  Plotly.react('chart-segments', [{ labels: Object.keys(seg), values: Object.values(seg), type: 'pie', hole: .45, marker: { colors: [C.navy, C.gold, C.slate, C.sage] } }], { ...layout(), margin: { l: 0, r: 0, t: 10, b: 10 } }, PLOT);
 
   // Forecast: linear trend over complete months (the reference month is partial)
   const full = months.slice(0, -1);
@@ -232,7 +233,7 @@ function render() {
       { x: next.map(monthLabel), y: fx.map((v) => v + ci), mode: 'lines', line: { width: 0 }, showlegend: false, hoverinfo: 'skip' },
       { x: next.map(monthLabel), y: fx.map((v) => Math.max(0, v - ci)), mode: 'lines', line: { width: 0 }, fill: 'tonexty', fillcolor: 'rgba(168,132,75,.18)', name: 'Intervalo 95%', hoverinfo: 'skip' },
       { x: next.map(monthLabel), y: fx, name: 'Previsão', mode: 'lines+markers', line: { color: C.gold, dash: 'dot' } },
-    ], { ...LAYOUT, yaxis: { ...AXIS, ticksuffix: ' €' } }, PLOT);
+    ], { ...layout(), yaxis: { ...AXIS, ticksuffix: ' €' } }, PLOT);
   } else {
     $('kpis-forecast').innerHTML = box('Previsão', '—', 'precisa de pelo menos 3 meses completos');
     Plotly.purge('chart-forecast');
@@ -249,7 +250,7 @@ function render() {
     { x: days, y: days.map(() => Math.max(0, mean - 2.5 * sd)), mode: 'lines', line: { color: C.slate, dash: 'dot' }, showlegend: false },
     { x: days, y: vals, name: 'Receita diária', mode: 'lines', line: { color: C.navy } },
     { x: flagged.map((a) => a.d), y: flagged.map((a) => a.v), name: 'Anomalia', mode: 'markers', marker: { color: C.neg, size: 11 } },
-  ], { ...LAYOUT, yaxis: { ...AXIS, ticksuffix: ' €' } }, PLOT);
+  ], { ...layout(), yaxis: { ...AXIS, ticksuffix: ' €' } }, PLOT);
   $('anomalies-list').innerHTML = flagged.length
     ? '<table><tr><th>Dia</th><th>Receita</th><th>Média</th><th>z-score</th><th>Tipo</th></tr>' + flagged.map((a) => `<tr><td>${a.d}</td><td>${eur(a.v)}</td><td>${eur(mean)}</td><td>${a.z.toFixed(1)}</td><td class="${a.z > 0 ? 'up' : 'down'}">${a.z > 0 ? 'Pico (campanha? fraude?)' : 'Quebra (falha? stock?)'}</td></tr>`).join('') + '</table>'
     : '<p class="muted mt">Nenhuma anomalia nos últimos 90 dias.</p>';
