@@ -1,6 +1,6 @@
 /* Copy protection: DevTools / view-source shortcuts show a formal "ACCESS DENIED" notice. */
 (() => {
-  const pt = (localStorage.getItem("lang") || navigator.language || "").toLowerCase().startsWith("pt");
+  const pt = sessionStorage.getItem("quantum.lang") === "pt";
   const MSG = pt
     ? { body: "o acesso ao código-fonte deste sistema é restrito.", close: "fechar" }
     : { body: "access to this system's source code is restricted.", close: "close" };

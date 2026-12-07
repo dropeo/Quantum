@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Quantum: análise de vendas com KPIs, previsão, detecção de anomalias e qualidade de dados">
-  <meta property="og:title" content="Quantum · Análise Empresarial">
-  <meta property="og:description" content="Análise de vendas: importe um CSV e obtenha KPIs, previsão de receita, segmentação de clientes, detecção de anomalias e verificação da qualidade dos dados.">
+  <meta name="description" content="Quantum: sales analytics with KPIs, forecasting, anomaly detection and data quality">
+  <meta property="og:title" content="Quantum · Sales Forecasting and Retail Analytics">
+  <meta property="og:description" content="Sales analytics: import a CSV and get KPIs, revenue forecasting, customer segments, anomaly detection and data quality checks.">
   <meta property="og:url" content="https://quantum-system-alpha.vercel.app/" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://quantum-system-alpha.vercel.app/social.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>Quantum · Análise Empresarial</title>
+  <title>Quantum · Sales Analytics</title>
   <script src="/plotly.min.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/guard.js" defer></script>
@@ -43,6 +43,11 @@
     @keyframes spin { from { transform: rotateX(-24deg) rotateY(0deg); } to { transform: rotateX(-24deg) rotateY(360deg); } }
     header h1 { font: 500 1.45rem/1.1 var(--serif); letter-spacing: .01em; }
     header .muted { color: #a9b3c4; }
+    .lang-switch { margin-left: auto; display: flex; align-items: center; gap: 2px; font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; color: #a9b3c4; }
+    .lang-switch button { background: none; border: 0; padding: 4px 3px; color: inherit; font: inherit; cursor: pointer; opacity: .55; transition: opacity .15s, color .15s; }
+    .lang-switch button[aria-pressed="true"] { opacity: 1; color: var(--gold); }
+    .lang-switch button:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
+    .lang-sep { opacity: .35; padding: 0 2px; }
     .muted { font-size: .85rem; color: var(--muted); }
 
     nav { background: var(--navy); padding: 0 2.5rem; display: flex; gap: 2.25rem; overflow-x: auto; }
@@ -100,6 +105,7 @@
       nav a:hover { color: #fff; }
       .btn:hover { border-color: var(--navy); }
       .btn-primary:hover { background: var(--navy-2); }
+      .lang-switch button:hover { opacity: 1; }
       tr:hover td { background: #faf8f4; }
     }
     /* Toque: campos com 16px, senão o Safari do iPhone dá zoom ao focar */
@@ -124,15 +130,16 @@
   <header>
     <div class="cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div><h1>Quantum</h1><div class="muted" id="status"></div></div>
+    <div class="lang-switch" role="group" aria-label="Language" data-en-label="Language" data-pt-label="Idioma"><button type="button" data-lang="pt" lang="pt" title="Português">PT</button><span class="lang-sep" aria-hidden="true">|</span><button type="button" data-lang="en" lang="en" title="English">EN</button></div>
   </header>
 
   <nav>
-    <a href="#" class="active" data-section="overview"><svg class="icon" aria-hidden="true"><use href="#i-overview"/></svg>Visão geral</a>
-    <a href="#" data-section="customers"><svg class="icon" aria-hidden="true"><use href="#i-customers"/></svg>Clientes</a>
-    <a href="#" data-section="forecast"><svg class="icon" aria-hidden="true"><use href="#i-forecast"/></svg>Previsão</a>
-    <a href="#" data-section="anomalies"><svg class="icon" aria-hidden="true"><use href="#i-anomalies"/></svg>Anomalias</a>
-    <a href="#" data-section="quality"><svg class="icon" aria-hidden="true"><use href="#i-quality"/></svg>Qualidade</a>
-    <a href="#" data-section="data"><svg class="icon" aria-hidden="true"><use href="#i-data"/></svg>Dados</a>
+    <a href="#" class="active" data-section="overview"><svg class="icon" aria-hidden="true"><use href="#i-overview"/></svg><span data-en="Overview">Visão geral</span></a>
+    <a href="#" data-section="customers"><svg class="icon" aria-hidden="true"><use href="#i-customers"/></svg><span data-en="Customers">Clientes</span></a>
+    <a href="#" data-section="forecast"><svg class="icon" aria-hidden="true"><use href="#i-forecast"/></svg><span data-en="Forecast">Previsão</span></a>
+    <a href="#" data-section="anomalies"><svg class="icon" aria-hidden="true"><use href="#i-anomalies"/></svg><span data-en="Anomalies">Anomalias</span></a>
+    <a href="#" data-section="quality"><svg class="icon" aria-hidden="true"><use href="#i-quality"/></svg><span data-en="Quality">Qualidade</span></a>
+    <a href="#" data-section="data"><svg class="icon" aria-hidden="true"><use href="#i-data"/></svg><span data-en="Data">Dados</span></a>
   </nav>
 
   <main>
@@ -141,24 +148,24 @@
     <div id="overview" class="section active">
       <div class="kpis" id="kpis"></div>
       <div class="charts">
-        <div class="chart"><h3>Receita mensal</h3><div id="chart-revenue" class="chart-container"></div></div>
-        <div class="chart"><h3>Receita por categoria</h3><div id="chart-category" class="chart-container"></div></div>
+        <div class="chart"><h3 data-en="Monthly revenue">Receita mensal</h3><div id="chart-revenue" class="chart-container"></div></div>
+        <div class="chart"><h3 data-en="Revenue by category">Receita por categoria</h3><div id="chart-category" class="chart-container"></div></div>
       </div>
     </div>
 
     <div id="customers" class="section">
       <div class="kpis" id="kpis-customers"></div>
-      <div class="chart"><h3>Clientes ativos por segmento (últimos 90 dias)</h3><div id="chart-segments" class="chart-container"></div></div>
+      <div class="chart"><h3 data-en="Active customers by segment (last 90 days)">Clientes ativos por segmento (últimos 90 dias)</h3><div id="chart-segments" class="chart-container"></div></div>
     </div>
 
     <div id="forecast" class="section">
       <div class="kpis" id="kpis-forecast"></div>
-      <div class="chart"><h3>Receita mensal e projeção para 3 meses</h3><div id="chart-forecast" class="chart-container"></div></div>
+      <div class="chart"><h3 data-en="Monthly revenue and 3-month projection">Receita mensal e projeção para 3 meses</h3><div id="chart-forecast" class="chart-container"></div></div>
     </div>
 
     <div id="anomalies" class="section">
       <div class="chart">
-        <h3>Receita diária — últimos 90 dias</h3>
+        <h3 data-en="Daily revenue — last 90 days">Receita diária — últimos 90 dias</h3>
         <div id="chart-anomalies" class="chart-container"></div>
         <div id="anomalies-list"></div>
       </div>
@@ -170,33 +177,33 @@
 
     <div id="data" class="section">
       <div class="panel">
-        <h3>Fonte de dados</h3>
-        <p class="muted">Os seus dados ficam só no seu navegador.</p>
+        <h3 data-en="Data source">Fonte de dados</h3>
+        <p class="muted" data-en="Your data stays in your browser.">Os seus dados ficam só no seu navegador.</p>
         <div class="row">
-          <label class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importar CSV<input id="file" type="file" accept=".csv,text/csv" hidden></label>
-          <button class="btn" data-action="generate"><svg class="icon" aria-hidden="true"><use href="#i-generate"/></svg>Gerar dados de exemplo</button>
-          <button class="btn" data-action="export"><svg class="icon" aria-hidden="true"><use href="#i-export"/></svg>Exportar CSV</button>
-          <button class="btn" data-action="clear"><svg class="icon" aria-hidden="true"><use href="#i-clear"/></svg>Limpar</button>
+          <label class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-import"/></svg><span data-en="Import CSV">Importar CSV</span><input id="file" type="file" accept=".csv,text/csv" hidden></label>
+          <button class="btn" data-action="generate"><svg class="icon" aria-hidden="true"><use href="#i-generate"/></svg><span data-en="Generate sample data">Gerar dados de exemplo</span></button>
+          <button class="btn" data-action="export"><svg class="icon" aria-hidden="true"><use href="#i-export"/></svg><span data-en="Export CSV">Exportar CSV</span></button>
+          <button class="btn" data-action="clear"><svg class="icon" aria-hidden="true"><use href="#i-clear"/></svg><span data-en="Clear">Limpar</span></button>
         </div>
-        <p class="muted">Colunas: <code>date,customer,category,amount</code> + opcionais <code>cost,segment</code>. Data em AAAA-MM-DD; separador <code>,</code> ou <code>;</code>. Use “Exportar CSV” para obter um arquivo de exemplo.</p>
+        <p class="muted" data-en-html="Columns: &lt;code&gt;date,customer,category,amount&lt;/code&gt; + optional &lt;code&gt;cost,segment&lt;/code&gt;. Date as YYYY-MM-DD; separator &lt;code&gt;,&lt;/code&gt; or &lt;code&gt;;&lt;/code&gt;. Use “Export CSV” to get a sample file.">Colunas: <code>date,customer,category,amount</code> + opcionais <code>cost,segment</code>. Data em AAAA-MM-DD; separador <code>,</code> ou <code>;</code>. Use “Exportar CSV” para obter um arquivo de exemplo.</p>
         <p id="msg"></p>
       </div>
       <div id="review"></div>
       <div class="panel">
-        <h3>Adicionar pedido</h3>
+        <h3 data-en="Add order">Adicionar pedido</h3>
         <form class="row" id="order-form">
           <input name="date" type="date" required>
-          <input name="customer" placeholder="Cliente (ex: C0042)" required>
-          <input name="category" list="cats" placeholder="Categoria" required>
-          <input name="amount" type="number" step="0.01" min="0.01" placeholder="Valor €" required>
-          <input name="cost" type="number" step="0.01" min="0" placeholder="Custo € (opcional)">
-          <button class="btn btn-primary">Adicionar</button>
+          <input name="customer" placeholder="Cliente (ex: C0042)" data-en-ph="Customer (e.g. C0042)" required>
+          <input name="category" list="cats" placeholder="Categoria" data-en-ph="Category" required>
+          <input name="amount" type="number" step="0.01" min="0.01" placeholder="Valor €" data-en-ph="Amount €" required>
+          <input name="cost" type="number" step="0.01" min="0" placeholder="Custo € (opcional)" data-en-ph="Cost € (optional)">
+          <button class="btn btn-primary" data-en="Add">Adicionar</button>
         </form>
         <datalist id="cats"></datalist>
       </div>
     </div>
 
-    <div class="footer">Quantum · análise 100% local</div>
+    <div class="footer" data-en="Quantum · 100% local analytics">Quantum · análise 100% local</div>
   </main>
 
 </body>
