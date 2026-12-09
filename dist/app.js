@@ -94,7 +94,7 @@ async function importCSV(file) {
   const num = (v) => v ? parseFloat(v.replace(',', '.')) : NaN;
   const q = { rows: lines.length - 1, valid: 0, missing: 0, invalid: 0, duplicates: 0, threats: 0 }, seen = new Set(), orders = [], blocked = [];
   lines.slice(1).forEach((line, n) => {
-    const v = line.split(sep).map((x) => x.trim()), o = {};
+    const v = splitCSV(line, sep), o = {};
     head.forEach((h, i) => { o[h] = v[i] ?? ''; });
     const hit = ['customer', 'category', 'segment'].map((k) => [k, o[k] || '']).flatMap(([k, val]) =>
       val.length > LIMITS.field ? [[k, tr('Campo muito longo', 'Field too long'), val]] : THREATS.filter(([, re]) => re.test(val)).map(([name]) => [k, name(), val]));
@@ -139,9 +139,34 @@ function addOrder(e) {
   msg(tr(`Pedido de ${eur(o.amount)} adicionado. As métricas foram recalculadas.`, `Order of ${eur(o.amount)} added. Metrics recalculated.`));
 }
 
+// Célula CSV segura: aspas quando há separador, aspas ou quebra de linha (ex.: "Silva, Lda"),
+// e um apóstrofo antes de = + - @ para o Excel/Sheets não executar o valor como fórmula.
+function csvCell(value) {
+  let s = String(value);
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",;\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+// Divide uma linha CSV respeitando campos entre aspas, para reimportar o que o exportCSV gera.
+function splitCSV(line, sep) {
+  const out = []; let cur = '', quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cur += ch;
+    } else if (ch === '"' && !cur.trim()) { quoted = true; cur = ''; }
+    else if (ch === sep) { out.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+
 function exportCSV() {
   if (!state) return msg(tr('Não há dados para exportar.', 'There is no data to export.'), true);
-  const csv = 'date,customer,segment,category,amount,cost\n' + state.orders.map((o) => [o.date, o.customer, o.segment, o.category, o.amount, o.cost ?? ''].join(',')).join('\n');
+  const csv = 'date,customer,segment,category,amount,cost\n' + state.orders.map((o) => [o.date, o.customer, o.segment, o.category, o.amount, o.cost ?? ''].map(csvCell).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   a.download = 'quantum-pedidos.csv';
