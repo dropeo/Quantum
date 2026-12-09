@@ -103,7 +103,8 @@ def query(sql: str, params: list | None = None) -> pd.DataFrame:
         cursor.close()
 
 
-@st.cache_data(show_spinner=False)
+# max_entries limita a memória: cada combinação de filtros gera uma entrada nova no cache
+@st.cache_data(show_spinner=False, max_entries=256)
 def cached(sql: str, version: float, params: tuple = ()) -> pd.DataFrame:
     return query(sql, list(params))
 
