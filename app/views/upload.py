@@ -13,6 +13,14 @@ st.caption(
     "aceita UTF-8 e Latin-1, decimais com vírgula e datas em AAAA-MM-DD ou DD/MM/AAAA."
 )
 
+
+@st.cache_data(show_spinner="A ler o ficheiro…", max_entries=4)
+def analyse(data: bytes):
+    """Lê e perfila o CSV uma vez por ficheiro; mudar a coluna do histograma já não relê tudo."""
+    frame = read_csv(data)
+    return frame, *profile(frame)
+
+
 uploaded = st.file_uploader("Ficheiro CSV", type=["csv"])
 if uploaded is None:
     st.info(
@@ -22,12 +30,11 @@ if uploaded is None:
     st.stop()
 
 try:
-    frame = read_csv(uploaded.getvalue())
+    frame, summary, columns = analyse(uploaded.getvalue())
 except UploadError as exc:
     st.error(str(exc))
     st.stop()
 
-summary, columns = profile(frame)
 cols = st.columns(4)
 cols[0].metric("Linhas", num(summary["rows"]), border=True)
 cols[1].metric("Colunas", summary["columns"], border=True)
