@@ -5,7 +5,11 @@
 <h1 align="center">Quantum</h1>
 
 <p align="center">
-  <strong>Data pipeline, predictive models & analytics dashboard for retail chains</strong>
+  <strong>Turns 344k retail orders into a Power BI-ready warehouse, with sales forecasting, customer segmentation and anomaly alerts.</strong>
+</p>
+
+<p align="center">
+  🌐 <a href="https://quantum-system-alpha.vercel.app"><strong>Live demo · quantum-system-alpha.vercel.app</strong></a>
 </p>
 
 <p align="center">
@@ -67,13 +71,13 @@ Quantum transforms raw retail data into actionable insights through a complete d
 
 ---
 
-## 🌐 Demo Online
+## 🌐 Live Demo
 
-📊 **[Quantum Demo · quantum-system-alpha.vercel.app](https://quantum-system-alpha.vercel.app)** — Versão web 100% no navegador: importe as suas vendas em CSV (ou gere 12 meses de exemplo) e veja KPIs, retenção, previsão com intervalo de 95%, anomalias por z-score e qualidade dos dados.
+📊 **[quantum-system-alpha.vercel.app](https://quantum-system-alpha.vercel.app)** — Runs 100% in the browser: import your own sales CSV (or generate 12 months of sample data) and see KPIs, retention, a forecast with a 95% interval, z-score anomalies and data quality.
 
-**Importação segura:** cada arquivo passa por verificação (extensão, tipo, até 5 MB, UTF-8, sem binário), análise célula a célula (injeção de fórmula, SQL, scripts/HTML, caracteres de controle) e revisão com pré-visualização antes de ser aprovado. Linhas suspeitas ficam em quarentena e nada é enviado para servidor.
+**Safe import:** every file is checked (extension, type, up to 5 MB, UTF-8, no binary), scanned cell by cell (formula injection, SQL, scripts/HTML, control characters) and previewed before it is accepted. Suspicious rows are quarantined and nothing is sent to a server.
 
-**Como os números são calculados (versão web):** KPIs comparam os últimos 30 dias com os 30 anteriores; clientes ativos = compraram nos últimos 90 dias, retenção = clientes do trimestre anterior que voltaram; previsão = regressão linear sobre os meses completos, com intervalo de 95% (±1,96σ dos resíduos); anomalias = dias dos últimos 90 com |z-score| > 2,5 da receita diária.
+**How the web numbers are calculated:** KPIs compare the last 30 days with the previous 30; active customers bought in the last 90 days; retention = customers from the previous quarter who came back; forecast = linear regression over complete months with a 95% interval (±1.96σ of the residuals); anomalies = days in the last 90 with daily revenue |z-score| > 2.5.
 
 ---
 
@@ -341,4 +345,7 @@ Os dados são de uma cadeia fictícia, com seis lojas em Portugal e uma loja onl
 
 ---
 
-**Made with ❤️ | Quantum v1.0.0**
+## 👤 Author
+
+**João Pedro de Oliveira** · Full-Stack Developer · Porto, Portugal
+[Portfolio](https://dropedev.vercel.app) · [LinkedIn](https://www.linkedin.com/in/dropedev)
