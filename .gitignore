@@ -4,7 +4,6 @@ __pycache__/
 .ruff_cache/
 .venv/
 data/
-.env
 *.duckdb
 *.duckdb.wal
 .ipynb_checkpoints/
@@ -13,6 +12,9 @@ data/
 
 .vercel
 .env*
+!.env.example
 .coverage
 coverage.xml
 htmlcov/
+.DS_Store
+Thumbs.db
