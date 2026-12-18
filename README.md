@@ -45,7 +45,7 @@
 Quantum transforms raw retail data into actionable insights through a complete data pipeline:
 
 - **Data Pipeline:** Ingests and cleans CSV exports with 20+ quality rules
-- **ML Models:** Forecasts revenue, segments customers, detects anomalies  
+- **ML Models:** Forecasts revenue, segments customers, detects anomalies
 - **Analytics Dashboard:** 6 interactive Streamlit views with filters and drill-downs
 - **Star Schema Warehouse:** DuckDB-based analytical model, Power BI compatible
 - **Quality Assurance:** 72 deterministic integration tests verify accuracy
@@ -305,7 +305,7 @@ PORT=8600 docker compose up  # Custom port
 
 [CONTRIBUTING.md](CONTRIBUTING.md) includes:
 - Development workflow
-- Code style guide  
+- Code style guide
 - Commit conventions
 - Testing requirements
 - Pull request process
