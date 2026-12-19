@@ -8,3 +8,7 @@ docs
 .venv
 *.md
 !README.md
+.env*
+.coverage
+coverage.xml
+htmlcov
