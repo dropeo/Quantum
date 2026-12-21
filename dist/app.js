@@ -206,6 +206,13 @@ const box = (label, value, note, cls = '') => `<div class="metric"><div class="m
 const change = (a, b) => b ? (a - b) / b : null;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// Charts in hidden tabs wait here until their tab opens: faster first load, and Plotly measures the real size
+const queued = new Map();
+function plot(id, data, lay) {
+  if ($(id).closest('.section').classList.contains('active')) { queued.delete(id); Plotly.react(id, data, lay, PLOT); }
+  else queued.set(id, [data, lay]);
+}
+
 function render() {
   const orders = state ? state.orders : [];
   $('cats').innerHTML = [...new Set([...Object.keys(CATS), ...orders.map((o) => o.category)])].map((c) => `<option value="${esc(c)}">`).join('');
@@ -214,6 +221,7 @@ function render() {
     $('banner').innerHTML = tr('Ainda não há dados. <a data-go="data">Importe um CSV, adicione pedidos ou gere dados de exemplo →</a>', 'No data yet. <a data-go="data">Import a CSV, add orders or generate sample data →</a>');
     document.querySelectorAll('.kpis, #anomalies-list').forEach((el) => { el.innerHTML = ''; });
     document.querySelectorAll('.chart-container').forEach((el) => Plotly.purge(el));
+    queued.clear();
     return;
   }
   const ref = orders.reduce((m, o) => o.date > m ? o.date : m, '');
@@ -232,12 +240,12 @@ function render() {
   const byMonth = {};
   orders.forEach((o) => { const m = o.date.slice(0, 7); byMonth[m] = (byMonth[m] || 0) + o.amount; });
   const months = Object.keys(byMonth).sort();
-  Plotly.react('chart-revenue', [{ x: months.map(monthLabel), y: months.map((m) => byMonth[m]), type: 'bar', marker: { color: C.navy }, hovertemplate: '%{y:,.0f} €<extra></extra>' }], { ...layout(), yaxis: { ...AXIS, ticksuffix: ' €' } }, PLOT);
+  plot('chart-revenue', [{ x: months.map(monthLabel), y: months.map((m) => byMonth[m]), type: 'bar', marker: { color: C.navy }, hovertemplate: '%{y:,.0f} €<extra></extra>' }], { ...layout(), yaxis: { ...AXIS, ticksuffix: ' €' } });
 
   const byCat = {};
   orders.forEach((o) => { byCat[o.category] = (byCat[o.category] || 0) + o.amount; });
   const cats = Object.keys(byCat).sort((a, b) => byCat[a] - byCat[b]);
-  Plotly.react('chart-category', [{ y: cats.map(td), x: cats.map((c) => byCat[c]), type: 'bar', orientation: 'h', marker: { color: C.gold }, hovertemplate: '%{x:,.0f} €<extra></extra>' }], { ...layout(), margin: { l: 100, r: 20, t: 10, b: 40 }, hovermode: 'closest' }, PLOT);
+  plot('chart-category', [{ y: cats.map(td), x: cats.map((c) => byCat[c]), type: 'bar', orientation: 'h', marker: { color: C.gold }, hovertemplate: '%{x:,.0f} €<extra></extra>' }], { ...layout(), margin: { l: 100, r: 20, t: 10, b: 40 }, hovermode: 'closest' });
 
   // Customers: active = bought in last 90 days; retention = share of previous 90-day buyers who bought again
   const first = {}, lastSeg = {};
@@ -250,7 +258,7 @@ function render() {
     + box(tr('Retenção', 'Retention'), before.size ? pct(retained / before.size) : '—', before.size ? tr(`${retained} de ${before.size} clientes do trimestre anterior voltaram`, `${retained} of ${before.size} customers from the previous quarter came back`) : tr('precisa de 6 meses de histórico', 'needs 6 months of history'));
   const seg = {};
   active.forEach((c) => { seg[lastSeg[c]] = (seg[lastSeg[c]] || 0) + 1; });
-  Plotly.react('chart-segments', [{ labels: Object.keys(seg).map(td), values: Object.values(seg), type: 'pie', hole: .45, marker: { colors: [C.navy, C.gold, C.slate, C.sage] } }], { ...layout(), margin: { l: 0, r: 0, t: 10, b: 10 } }, PLOT);
+  plot('chart-segments', [{ labels: Object.keys(seg).map(td), values: Object.values(seg), type: 'pie', hole: .45, marker: { colors: [C.navy, C.gold, C.slate, C.sage] } }], { ...layout(), margin: { l: 0, r: 0, t: 10, b: 10 } });
 
   // Forecast: linear trend over complete months (the reference month is partial)
   const full = months.slice(0, -1);
@@ -262,14 +270,15 @@ function render() {
     $('kpis-forecast').innerHTML = box(tr('Receita prevista (3 meses)', 'Forecast revenue (3 months)'), eur(fx.reduce((a, b) => a + b, 0)), `${next.map(monthLabel).join(', ')}`)
       + box(tr('Tendência mensal', 'Monthly trend'), `${reg.b >= 0 ? '+' : ''}${eur(reg.b)}`, `${pct(reg.b / reg.ym)} ${tr('da média mensal', 'of the monthly average')}`, reg.b >= 0 ? 'up' : 'down')
       + box(tr('Ajuste do modelo (R²)', 'Model fit (R²)'), reg.r2.toFixed(2), reg.r2 > .6 ? tr('tendência consistente', 'consistent trend') : tr('muita variação sazonal: usar com cautela', 'strong seasonal swings: use with care'));
-    Plotly.react('chart-forecast', [
+    plot('chart-forecast', [
       { x: full.map(monthLabel), y: ys, name: tr('Real', 'Actual'), type: 'bar', marker: { color: C.navy } },
       { x: next.map(monthLabel), y: fx.map((v) => v + ci), mode: 'lines', line: { width: 0 }, showlegend: false, hoverinfo: 'skip' },
       { x: next.map(monthLabel), y: fx.map((v) => Math.max(0, v - ci)), mode: 'lines', line: { width: 0 }, fill: 'tonexty', fillcolor: 'rgba(168,132,75,.18)', name: tr('Intervalo 95%', '95% interval'), hoverinfo: 'skip' },
       { x: next.map(monthLabel), y: fx, name: tr('Previsão', 'Forecast'), mode: 'lines+markers', line: { color: C.gold, dash: 'dot' } },
-    ], { ...layout(), yaxis: { ...AXIS, ticksuffix: ' €' } }, PLOT);
+    ], { ...layout(), yaxis: { ...AXIS, ticksuffix: ' €' } });
   } else {
     $('kpis-forecast').innerHTML = box(tr('Previsão', 'Forecast'), '—', tr('precisa de pelo menos 3 meses completos', 'needs at least 3 full months'));
+    queued.delete('chart-forecast');
     Plotly.purge('chart-forecast');
   }
 
@@ -279,12 +288,12 @@ function render() {
   const vals = days.map((d) => byDay[d] || 0), mean = vals.reduce((a, b) => a + b, 0) / 90;
   const sd = Math.sqrt(vals.reduce((s, v) => s + (v - mean) ** 2, 0) / 90) || 1;
   const flagged = days.map((d, i) => ({ d, v: vals[i], z: (vals[i] - mean) / sd })).filter((a) => Math.abs(a.z) > 2.5);
-  Plotly.react('chart-anomalies', [
+  plot('chart-anomalies', [
     { x: days, y: days.map(() => mean + 2.5 * sd), mode: 'lines', line: { color: C.slate, dash: 'dot' }, name: tr('Limite', 'Threshold') },
     { x: days, y: days.map(() => Math.max(0, mean - 2.5 * sd)), mode: 'lines', line: { color: C.slate, dash: 'dot' }, showlegend: false },
     { x: days, y: vals, name: tr('Receita diária', 'Daily revenue'), mode: 'lines', line: { color: C.navy } },
     { x: flagged.map((a) => a.d), y: flagged.map((a) => a.v), name: tr('Anomalia', 'Anomaly'), mode: 'markers', marker: { color: C.neg, size: 11 } },
-  ], { ...layout(), yaxis: { ...AXIS, ticksuffix: ' €' } }, PLOT);
+  ], { ...layout(), yaxis: { ...AXIS, ticksuffix: ' €' } });
   $('anomalies-list').innerHTML = flagged.length
     ? `<table><tr><th>${tr('Dia', 'Day')}</th><th>${tr('Receita', 'Revenue')}</th><th>${tr('Média', 'Average')}</th><th>z-score</th><th>${tr('Tipo', 'Type')}</th></tr>` + flagged.map((a) => `<tr><td>${a.d}</td><td>${eur(a.v)}</td><td>${eur(mean)}</td><td>${a.z.toFixed(1)}</td><td class="${a.z > 0 ? 'up' : 'down'}">${a.z > 0 ? tr('Pico (campanha? fraude?)', 'Spike (campaign? fraud?)') : tr('Quebra (falha? stock?)', 'Drop (outage? stock?)')}</td></tr>`).join('') + '</table>'
     : `<p class="muted mt">${tr('Nenhuma anomalia nos últimos 90 dias.', 'No anomalies in the last 90 days.')}</p>`;
@@ -302,7 +311,10 @@ function render() {
 function show(section) {
   document.querySelectorAll('.section').forEach((s) => s.classList.toggle('active', s.id === section));
   document.querySelectorAll('nav a').forEach((l) => l.classList.toggle('active', l.dataset.section === section));
-  $(section).querySelectorAll('.chart-container').forEach((el) => { if (el.data) Plotly.Plots.resize(el); });
+  $(section).querySelectorAll('.chart-container').forEach((el) => {
+    if (queued.has(el.id)) plot(el.id, ...queued.get(el.id));
+    else if (el.data) Plotly.Plots.resize(el);
+  });
 }
 document.querySelectorAll('nav a').forEach((l) => l.addEventListener('click', (e) => { e.preventDefault(); show(l.dataset.section); }));
 $('banner').addEventListener('click', (e) => { if (e.target.dataset.go) show(e.target.dataset.go); });
