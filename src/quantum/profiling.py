@@ -8,6 +8,7 @@ import io
 import pandas as pd
 
 MAX_BYTES = 50 * 1024 * 1024
+MAX_COLUMNS = 1000
 TYPE_THRESHOLD = 0.95
 
 
@@ -26,6 +27,10 @@ def read_csv(data: bytes) -> pd.DataFrame:
             break
         except UnicodeDecodeError:
             continue
+    # Antes de ler: 50 MB só de separadores dariam milhões de colunas e esgotavam a memória
+    header = text.lstrip().partition("\n")[0]
+    if max(header.count(sep) for sep in ",;\t|") >= MAX_COLUMNS:
+        raise UploadError(f"O ficheiro tem mais de {MAX_COLUMNS} colunas.")
     try:
         frame = pd.read_csv(
             io.StringIO(text), sep=None, engine="python", dtype=str, keep_default_na=False

@@ -33,6 +33,18 @@ def test_rejects_empty_files(data):
         read_csv(data)
 
 
+def test_rejects_too_many_columns():
+    header = ";".join(f"c{i}" for i in range(1001))
+    with pytest.raises(UploadError, match="1000 colunas"):
+        read_csv(f"{header}\n1\n".encode())
+
+
+def test_accepts_the_maximum_number_of_columns():
+    header = ";".join(f"c{i}" for i in range(1000))
+    row = ";".join("1" for _ in range(1000))
+    assert read_csv(f"{header}\n{row}\n".encode()).shape == (1, 1000)
+
+
 def test_rejects_large_files():
     with pytest.raises(UploadError, match="50 MB"):
         read_csv(b"x" * (50 * 1024 * 1024 + 1))
